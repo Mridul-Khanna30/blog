@@ -1,0 +1,112 @@
+---
+import { postUrl, formatDate, readingTime, type Post } from '../lib/posts';
+const { posts, showCategory = true } = Astro.props as { posts: Post[]; showCategory?: boolean };
+---
+
+<ul class="posts">
+  {
+    posts.map((p) => (
+      <li>
+        <a href={postUrl(p)} class="row">
+          <div class="main">
+            {showCategory && <p class="label">{p.data.category}</p>}
+            <h3>
+              {p.data.title}
+              {p.data.draft && <span class="draft">draft</span>}
+            </h3>
+            <p class="desc">{p.data.description}</p>
+          </div>
+          <p class="meta mono">
+            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date, 'short')}</time>
+            <span>{readingTime(p.body)} min</span>
+          </p>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.2rem 0;
+    text-decoration: none;
+    color: inherit;
+  }
+  .label {
+    margin: 0 0 0.3rem;
+  }
+  h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .row:hover h3 {
+    color: #fff;
+  }
+  .desc {
+    margin: 0.3rem 0 0;
+    color: var(--text-2);
+    font-size: 0.93rem;
+  }
+  .row:hover .desc {
+    color: var(--text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    h3,
+    .desc {
+      transition:
+        transform var(--dur) var(--ease),
+        color var(--dur) var(--ease);
+    }
+    .row:hover h3 {
+      transform: translateX(4px);
+    }
+  }
+  .meta {
+    margin: 0;
+    padding-top: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .draft {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-ink);
+    background: var(--muted);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+  @media (max-width: 560px) {
+    .row {
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .meta {
+      flex-direction: row;
+      gap: 0.75rem;
+      padding-top: 0;
+    }
+  }
+</style>

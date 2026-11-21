@@ -1,0 +1,82 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/posts';
+
+const { entry, compact = false } = Astro.props as { entry: CollectionEntry<'now'>; compact?: boolean };
+const { Content } = await render(entry);
+---
+
+<section class:list={['now card', { compact }]}>
+  <p class="top">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="label">Right now</span>
+    <span class="when mono">
+      updated <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date, 'short')}</time>
+      {entry.data.location && <> · {entry.data.location}</>}
+    </span>
+  </p>
+  <div class="body"><Content /></div>
+  {compact && <a class="more mono" href="/now">more →</a>}
+</section>
+
+<style>
+  .now {
+    padding: 1rem 1.15rem;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin: 0 0 0.4rem;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--good);
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(60, 207, 110, 0.5); }
+    70% { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+  }
+  .when {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .body {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .body :global(strong) {
+    color: var(--text);
+  }
+  .body :global(p) {
+    margin: 0.3em 0;
+  }
+  .body :global(ul) {
+    margin: 0.3em 0;
+    padding-left: 1.1em;
+  }
+  .body :global(li + li) {
+    margin-top: 0.2em;
+  }
+  .body :global(li::marker) {
+    color: var(--accent);
+  }
+  .compact .body :global(ul) {
+    columns: 2 250px;
+    column-gap: 2rem;
+  }
+  .more {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="640" fill="#f2f1ed"/>
+  <!-- laptop -->
+  <rect x="190" y="60" width="820" height="480" rx="22" fill="#232321"/>
+  <rect x="215" y="85" width="770" height="430" rx="8" fill="#fcfcfb"/>
+  <path d="M120 560 h960 l-40 30 h-880z" fill="#c3c2b7"/>
+  <rect x="540" y="560" width="120" height="8" rx="4" fill="#898781"/>
+
+  <!-- app header -->
+  <rect x="215" y="85" width="770" height="54" rx="8" fill="#0d366b"/>
+  <rect x="215" y="115" width="770" height="24" fill="#0d366b"/>
+  <circle cx="245" cy="112" r="8" fill="#1baf7a"/>
+  <text x="264" y="119" font-size="20" font-weight="700" fill="#ffffff">Class Stock Simulator</text>
+  <text x="960" y="119" font-size="16" fill="#cde2fb" text-anchor="end">Portfolio: $112,480</text>
+
+  <!-- chart panel -->
+  <text x="240" y="176" font-size="15" fill="#52514e">Portfolio value</text>
+  <g stroke="#e1e0d9">
+    <path d="M240 220H640M240 280H640M240 340H640M240 400H640"/>
+  </g>
+  <path d="M240 380 L280 370 L320 385 L360 350 L400 360 L440 320 L480 330 L520 290 L560 300 L600 250 L640 240" fill="none" stroke="#2a78d6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="640" cy="240" r="7" fill="#2a78d6" stroke="#fcfcfb" stroke-width="3"/>
+  <path d="M240 440 H640" stroke="#c3c2b7" stroke-width="2"/>
+
+  <!-- holdings table -->
+  <text x="680" y="176" font-size="15" fill="#52514e">Holdings</text>
+  <g font-size="17">
+    <rect x="680" y="196" width="280" height="50" rx="8" fill="#f2f1ed"/>
+    <text x="698" y="228" font-weight="700" fill="#0b0b0b">AAAA</text>
+    <text x="940" y="228" fill="#006300" text-anchor="end">▲ 4.2%</text>
+    <rect x="680" y="256" width="280" height="50" rx="8" fill="#f2f1ed"/>
+    <text x="698" y="288" font-weight="700" fill="#0b0b0b">BBBB</text>
+    <text x="940" y="288" fill="#b42323" text-anchor="end">▼ 1.8%</text>
+    <rect x="680" y="316" width="280" height="50" rx="8" fill="#f2f1ed"/>
+    <text x="698" y="348" font-weight="700" fill="#0b0b0b">CCCC</text>
+    <text x="940" y="348" fill="#006300" text-anchor="end">▲ 0.9%</text>
+  </g>
+  <!-- buy / sell buttons -->
+  <rect x="680" y="390" width="134" height="50" rx="10" fill="#1baf7a"/>
+  <text x="747" y="422" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">BUY</text>
+  <rect x="826" y="390" width="134" height="50" rx="10" fill="#e34948"/>
+  <text x="893" y="422" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">SELL</text>
+
+  <!-- chat bubbles from friends -->
+  <g>
+    <rect x="30" y="150" width="220" height="64" rx="18" fill="#2a78d6"/>
+    <path d="M220 210 l30 18 l-6 -24z" fill="#2a78d6"/>
+    <text x="50" y="189" font-size="17" fill="#ffffff">"Should we sell?"</text>
+  </g>
+  <g>
+    <rect x="955" y="440" width="225" height="64" rx="18" fill="#eb6834"/>
+    <path d="M975 444 l-25 -18 l4 26z" fill="#eb6834"/>
+    <text x="973" y="479" font-size="17" fill="#ffffff">"Hold. It's cheap!"</text>
+  </g>
+</svg>

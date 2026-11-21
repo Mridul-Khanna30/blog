@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { CATEGORIES } from '../../site.config';
+import { getPosts, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return CATEGORIES.map((c) => ({
+    params: { slug: c.slug },
+    props: { category: c, posts: posts.filter((p) => p.data.category === c.name) },
+  }));
+}
+
+const { category, posts } = Astro.props as {
+  category: (typeof CATEGORIES)[number];
+  posts: Post[];
+};
+---
+
+<Base title={category.name} description={category.blurb}>
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="label">Category</p>
+      <h1>{category.name}</h1>
+      <p>{category.blurb}</p>
+      <CategoryNav current={category.slug} />
+    </header>
+
+    {
+      posts.length ? (
+        <PostList posts={posts} showCategory={false} />
+      ) : (
+        <p class="empty card">
+          Nothing here yet.
+          {category.slug === 'pitches' ? (
+            <> Start one with <code>npm run pitch "Company name"</code>.</>
+          ) : (
+            <> Start one with <code>npm run new "Post title"</code>.</>
+          )}
+        </p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .empty {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    color: var(--text-2);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--accent);
+  }
+</style>

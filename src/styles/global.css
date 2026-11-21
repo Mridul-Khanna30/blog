@@ -1,0 +1,299 @@
+/* ---------- Design tokens: Graphite & Amber ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #101010;
+  --surface: #171717;
+  --surface-2: #1c1c1c;
+  --text: #ededed;
+  --text-2: #b3b3b3;
+  --muted: #8a8a8a;
+  --border: #262626;
+  --border-strong: #333333;
+  --grid: #262626;
+  --axis: #383838;
+  --accent: #f5a524;
+  --accent-ink: #101010; /* text on top of the accent */
+  --accent-soft: rgba(245, 165, 36, 0.12);
+  --good: #3ccf6e;
+  --bad: #f06a6a;
+
+  /* Chart series: validated colorblind-safe palette (dark steps), fixed order */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #0ca30c;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur: 240ms;
+  --dur-slow: 300ms;
+  --accent-line: rgba(245, 165, 36, 0.4); /* muted amber border on hover */
+
+  --measure: 44rem;
+  --wide: 64rem;
+  --radius: 12px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.narrow {
+  max-width: calc(var(--measure) + 32px);
+}
+
+/* Small monospace label, e.g. "LATEST ESSAY" */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-decoration: none;
+}
+a.label:hover {
+  text-decoration: underline;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.chip[aria-current='page'] {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- Motion (only for people who haven't asked for less) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* Staggered fade-up on page load. Set --i on each block: 0, 1, 2… */
+  .reveal {
+    animation: fade-up 280ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+  }
+  .chip {
+    transition:
+      color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-head {
+  padding: 3.5rem 0 1.5rem;
+}
+.page-head h1 {
+  font-size: clamp(2rem, 5vw, 2.6rem);
+  margin: 0.4rem 0 0.6rem;
+}
+.page-head p:not(.label) {
+  color: var(--text-2);
+  margin: 0;
+  max-width: 38rem;
+}
+
+/* ---------- Article typography ---------- */
+.prose {
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: #d6d6d6;
+}
+.prose > * + * {
+  margin-top: 1.3em;
+}
+.prose p {
+  margin: 0;
+}
+.prose p + p {
+  margin-top: 1.1em;
+}
+.prose strong {
+  color: var(--text);
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--text);
+  margin: 2.4em 0 0.6em;
+  scroll-margin-top: 80px;
+}
+.prose h2 {
+  font-size: 1.6rem;
+}
+.prose h3 {
+  font-size: 1.25rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0.2em 0 0.2em 1.1em;
+  border-left: 3px solid var(--accent);
+  color: var(--text-2);
+  font-style: italic;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5em 0;
+}
+.prose img {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-left: auto;
+  margin-right: auto;
+}
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+}
+.prose pre {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.prose th {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .prose {
+    font-size: 1.04rem;
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}

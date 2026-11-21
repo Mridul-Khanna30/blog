@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const books = await getCollection('books');
+const groups = [
+  { status: 'reading', title: 'Reading now' },
+  { status: 'next', title: 'Up next' },
+  { status: 'finished', title: 'Finished' },
+] as const;
+---
+
+<Base title="Bookshelf" description="Books I'm reading, have read, and want to read, with what I took away from each.">
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="label">Bookshelf</p>
+      <h1>What I'm reading</h1>
+      <p>Books that shaped how I think about investing, business and life, with a one-line takeaway from each.</p>
+    </header>
+
+    {
+      groups.map((g) => {
+        const list = books.filter((b) => b.data.status === g.status);
+        return (
+          list.length > 0 && (
+            <section>
+              <h2 class="label">
+                {g.title} <span class="n">({list.length})</span>
+              </h2>
+              <ul>
+                {list.map(({ data: b }) => (
+                  <li class="book card">
+                    <div class="spine" aria-hidden="true" />
+                    <div>
+                      <p class="title">
+                        {b.link ? <a href={b.link}>{b.title}</a> : b.title}
+                      </p>
+                      <p class="author mono">{b.author}</p>
+                      {b.takeaway && <p class="take">{b.takeaway}</p>}
+                    </div>
+                    {b.rating && (
+                      <p class="rating mono" title={`${b.rating} out of 5`}>
+                        {'★'.repeat(b.rating)}
+                        <span>{'★'.repeat(5 - b.rating)}</span>
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        );
+      })
+    }
+  </div>
+</Base>
+
+<style>
+  section + section {
+    margin-top: 2.25rem;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+  }
+  .n {
+    color: var(--muted);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .book {
+    display: grid;
+    grid-template-columns: 6px 1fr auto;
+    gap: 1rem;
+    padding: 1rem 1.1rem 1rem 0;
+    overflow: hidden;
+  }
+  .spine {
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+    margin: -1rem 0;
+  }
+  p {
+    margin: 0;
+  }
+  .title {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .title a {
+    color: inherit;
+  }
+  .title a:hover {
+    color: var(--accent);
+  }
+  .author {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+  .take {
+    color: var(--text-2);
+    font-size: 0.93rem;
+    margin-top: 0.5rem;
+  }
+  .rating {
+    color: var(--accent);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .rating span {
+    color: var(--border-strong);
+  }
+  .book:hover {
+    border-color: var(--accent-line);
+    background: var(--surface-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .book {
+      transition:
+        border-color var(--dur) var(--ease),
+        background-color var(--dur) var(--ease);
+    }
+    .title {
+      transition: transform var(--dur) var(--ease);
+    }
+    .book:hover .title {
+      transform: translateX(2px);
+    }
+    .spine {
+      transition: box-shadow var(--dur) var(--ease);
+    }
+    .book:hover .spine {
+      box-shadow: 0 0 12px rgba(245, 165, 36, 0.45);
+    }
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import NowCard from '../components/NowCard.astro';
+import { getNowUpdates, formatDate } from '../lib/posts';
+
+const [latest, ...older] = await getNowUpdates();
+const archive = await Promise.all(older.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+
+<Base title="Now" description="What I'm focused on at this point in my life.">
+  <div class="container narrow">
+    <header class="page-head">
+      <p class="label">/now</p>
+      <h1>What I'm doing now</h1>
+      <p>
+        What I'm working on, reading, learning and thinking about at the moment. Inspired by the
+        <a href="https://nownownow.com/about">now page</a> movement.
+      </p>
+    </header>
+
+    {latest ? <NowCard entry={latest} /> : <p>Nothing yet. Run <code>npm run now</code>.</p>}
+
+    {
+      archive.length > 0 && (
+        <section class="archive">
+          <h2 class="label">Previously</h2>
+          <ol>
+            {archive.map(({ e, Content }) => (
+              <li>
+                <time class="mono" datetime={e.data.date.toISOString()}>{formatDate(e.data.date, 'short')}</time>
+                <div class="entry">
+                  <Content />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .archive {
+    margin-top: 3rem;
+  }
+  h2 {
+    margin: 0 0 1rem;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border-strong);
+  }
+  li {
+    position: relative;
+    padding: 0 0 1.75rem 1.4rem;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0.4rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  time {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .entry {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .entry :global(p),
+  .entry :global(ul) {
+    margin: 0.3em 0;
+  }
+  .entry :global(ul) {
+    padding-left: 1.2em;
+  }
+</style>

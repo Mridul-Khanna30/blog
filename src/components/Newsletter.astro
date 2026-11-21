@@ -1,0 +1,90 @@
+---
+import { SITE } from '../site.config';
+const user = SITE.buttondownUsername;
+---
+
+<section class="news card">
+  <div class="copy">
+    <p class="label">Newsletter</p>
+    <p class="text">Get new posts by email. No spam, unsubscribe anytime.</p>
+  </div>
+  {
+    user ? (
+      <form action={`https://buttondown.com/api/emails/embed-subscribe/${user}`} method="post" target="_blank">
+        <label for="nl-email" class="sr">Email address</label>
+        <input id="nl-email" type="email" name="email" placeholder="you@email.com" required />
+        <button type="submit">Subscribe</button>
+      </form>
+    ) : (
+      <form aria-disabled="true" onsubmit="return false">
+        <input type="email" placeholder="you@email.com" disabled />
+        <button type="button" disabled>Coming soon</button>
+      </form>
+    )
+  }
+</section>
+
+<style>
+  .news {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.5rem;
+    padding: 1rem 1.1rem;
+    margin-top: 2.5rem;
+  }
+  .label {
+    margin: 0;
+  }
+  .text {
+    margin: 0.2rem 0 0;
+    color: var(--text-2);
+    font-size: 0.92rem;
+  }
+  form {
+    display: flex;
+    gap: 0.5rem;
+    flex: 1 1 18rem;
+    max-width: 26rem;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.55rem 0.8rem;
+    font: inherit;
+    font-size: 0.9rem;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:disabled,
+  input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+</style>

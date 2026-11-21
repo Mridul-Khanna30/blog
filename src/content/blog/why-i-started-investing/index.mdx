@@ -1,0 +1,200 @@
+---
+title: "Why I started investing"
+description: "From a Grade 12 stock market simulator to Warren Buffett to stock pitches at Queen's: how I fell for investing, and why I think you should start too."
+date: 2026-11-21
+category: Investing
+tags: [investing, value investing, personal]
+cover: ./cover.svg
+coverAlt: Illustration of a tree with coins growing on it, beside a rising compounding curve, with a person sitting in its shade
+featured: true
+draft: false
+---
+
+I didn't grow up thinking about the stock market. Nobody handed me a copy of a famous investing book
+when I was ten, and I didn't open a brokerage account the day I turned eighteen. My interest in
+investing started somewhere much less glamorous: a high school classroom.
+
+## It started with a Grade 12 class
+
+In Grade 12, I took a finance and investment course. Before that, "investing" was a vague idea to me,
+something adults did with money I didn't have. That class turned it into something concrete.
+
+We learned the building blocks: the different **types of investments** (stocks, bonds, mutual funds,
+ETFs), how they trade off risk and return, and the different **investment accounts** you can hold
+them in, and why the account you choose can matter almost as much as what you buy. It was the first
+time I understood that investing wasn't just picking things that go up. It was a system with rules,
+trade-offs and strategy.
+
+## The stock market simulator
+
+The part that really hooked me was the **stock market simulator**. Every student got a virtual
+portfolio, and we could buy and sell real stocks at real prices without risking real money.
+
+![Illustration of a classroom stock simulator on a laptop, with a portfolio chart, holdings, buy and sell buttons, and chat bubbles from friends debating whether to sell or hold](./simulator.svg)
+
+What made it fun wasn't the fake money. It was my friends. We were constantly talking about it:
+what we were holding, what we thought was overvalued, what to buy next, what to sell before it
+dropped. Every day turned into a little debate about companies and markets. Some of my picks worked;
+plenty didn't. But each trade made me want to understand *why* a stock moved the way it did.
+
+<Callout type="tip" title="Looking back">
+  Having friends to argue with about stocks was the best part. Explaining why you like a company to
+  someone who disagrees forces you to actually know what you're talking about.
+</Callout>
+
+## Discovering Warren Buffett
+
+The more I read, the more one name kept coming up: **Warren Buffett**. I started learning about him
+slowly, through his interviews, his shareholder letters and the stories of how he built Berkshire Hathaway,
+and I became a huge fan of **value investing**.
+
+What drew me in was how *different* his approach felt from the simulator. In the simulator, it was
+easy to treat stocks like tickers that bounce around on a screen. Buffett treats a stock as what it
+really is: **a piece of ownership in a real business**. The questions that matter are:
+
+- What does this business actually do, and how does it make money?
+- Will it still be strong in ten or twenty years?
+- What is it really worth, and am I paying less than that?
+
+<Quote by="Warren Buffett" role="Berkshire Hathaway shareholder letter, 2008">
+  Price is what you pay. Value is what you get.
+</Quote>
+
+That idea, that you should understand and **value a business** before you buy it, completely changed
+how I thought about investing. It stopped being a guessing game and became something you can think
+carefully about, research and get better at.
+
+Buffett learned much of this from his teacher, Benjamin Graham, the father of value investing. One of
+Graham's ideas, which Buffett often repeats, explains why prices and value can drift so far apart:
+
+<Quote by="Benjamin Graham" role="as quoted by Warren Buffett">
+  In the short run, the market is a voting machine but in the long run, it is a weighing machine.
+</Quote>
+
+In other words, day to day, prices are driven by popularity and emotion. Over the years, they follow
+how much the business actually earns.
+
+## Queen's and the stock pitches
+
+Then I got to Queen's for Computer Science. Investing wasn't part of my program, but I kept finding
+my way back to it. I started going to public meetings held by Queen's commerce clubs, like
+**QUIC** (Queen's University Investment Counsel), where students presented **stock pitches**.
+
+Watching those pitches was eye-opening. Students would stand up and walk through a company: the
+business model, the industry, the competition, the numbers, the valuation, the risks. Then they'd
+make a clear case for why it was worth buying. It was everything I loved about Buffett's approach,
+done by people my age.
+
+<Quote by="Peter Lynch" role="former manager of Fidelity's Magellan Fund">
+  Know what you own, and know why you own it.
+</Quote>
+
+Those meetings are where it clicked for me. This wasn't just a hobby I picked up in high school.
+**This is what I want to do.** Not long after, I stopped just reading and watching, and started
+investing for real.
+
+## Why I think you should start investing too
+
+Here's the part I wish someone had told me earlier. A lot of young people, including people I know,
+aren't investing at all, or they're saving money but leaving it sitting in cash.
+
+<Stats items={[
+  { label: 'Young Canadians with a TFSA who aren\'t investing it', value: '41%', note: 'Gen Z & Millennials · TD / Léger, 2025' },
+  { label: 'Average yearly return of US stocks', value: '~10%', note: 'S&P 500, since 1926, before inflation' },
+  { label: 'Americans who own any stock', value: '62%', note: 'Gallup, 2025' },
+]} />
+
+That first number surprised me. A TFSA can hold investments that grow **tax-free**. But four in ten
+young Canadians who have one are just leaving cash in it. That's like owning a greenhouse and using it
+as a storage shed.
+
+### 1. Time is the biggest advantage you have
+
+The most powerful force in investing is **compounding**: your returns start earning returns of
+their own. The catch is that it needs time, and when you're young, time is the one thing you have a lot of.
+
+Look at what happens if three people each invest **$200 a month** until age 65, and the only
+difference is when they start:
+
+<Chart
+  type="line"
+  title="Investing $200/month until age 65"
+  subtitle="Same monthly amount; the only difference is the starting age"
+  labels={['20', '25', '30', '35', '40', '45', '50', '55', '60', '65']}
+  series={[
+    { name: 'Starts at 20', data: [0, 14319, 34617, 63392, 104185, 162014, 243994, 360211, 524963, 758519] },
+    { name: 'Starts at 30', data: [null, null, 0, 14319, 34617, 63392, 104185, 162014, 243994, 360211] },
+    { name: 'Starts at 40', data: [null, null, null, null, 0, 14319, 34617, 63392, 104185, 162014] },
+  ]}
+  format="compact-currency"
+  beginAtZero
+  height={340}
+  caption="Assumes a 7% average yearly return after inflation (roughly the long-run US stock market average), compounded monthly. Real returns vary year to year, and nothing is guaranteed."
+  source="My own calculation"
+/>
+
+The person who starts at 20 puts in **$108,000** of their own money and ends up with about
+**$759,000**. The person who starts at 30 puts in $84,000 and ends up with about $360,000. Ten extra
+years more than *doubles* the result. Most of that difference isn't money they put in. It's growth on growth.
+
+<Quote by="Charlie Munger" role="Vice Chairman, Berkshire Hathaway">
+  The first rule of compounding is to never interrupt it unnecessarily.
+</Quote>
+
+### 2. Cash quietly loses value
+
+Keeping money in cash feels safe, but inflation slowly eats away at what it can buy. Here's what
+$10,000 could be worth in 30 years, in today's dollars:
+
+<Chart
+  type="horizontal-bar"
+  title="What $10,000 could be worth after 30 years"
+  subtitle="Buying power in today's dollars"
+  labels={['Cash under the mattress', 'Savings account', 'Stock index fund']}
+  series={[{ name: 'Value after 30 years', data: [5521, 13478, 76123] }]}
+  format="currency"
+  height={220}
+  caption="Assumes 2% inflation, a savings account that beats inflation by 1% a year, and a stock index fund that beats inflation by 7% a year. These are illustrative assumptions, not predictions."
+  source="My own calculation"
+/>
+
+Doing nothing isn't neutral. Over 30 years, cash can lose almost **half** its buying power.
+
+### 3. You don't need to be an expert or rich to start
+
+This is the biggest myth I hear: "I don't have enough money" or "I don't know enough." But you can
+start with a small amount, and you don't have to pick individual stocks like I enjoy doing. A
+simple, low-cost index fund that owns the whole market is a great place to start.
+
+<Quote by="John C. Bogle" role="founder of Vanguard">
+  Don't look for the needle in the haystack. Just buy the haystack!
+</Quote>
+
+And remember that the stock market goes down sometimes, occasionally a lot. That's normal. The people
+who do well are usually the ones who stay patient and keep going, not the ones who try to time it perfectly.
+
+<Quote by="Warren Buffett">
+  Someone's sitting in the shade today because someone planted a tree a long time ago.
+</Quote>
+
+The best time to plant that tree was years ago. The second best time is now.
+
+## Where I am now
+
+I'm still learning, and I expect to be learning for the rest of my life. That's part of the appeal.
+Today I'm in my first year of Business Management at TMU, and I spend a lot of my free time reading
+about businesses, thinking about valuation and trying to apply the principles I've picked up along the way.
+
+This blog is where I'll write about that journey: what I'm learning, how I think about companies,
+and the mistakes I make along the way.
+
+*Nothing here is financial advice. It's just me thinking out loud. Do your own research, and consider
+talking to a licensed professional about your own situation.*
+
+---
+
+**Sources**
+
+- TD Bank / Léger survey (October 2025): [4 in 10 young Canadians missing out on TFSA growth](https://stories.td.com/ca/en/news/2025-11-12-risking-no-returns-3f-4-in-10-young-canadians-missing-out-on-t)
+- Gallup (2025): [What percentage of Americans own stock?](https://news.gallup.com/poll/266807/percentage-americans-owns-stock.aspx)
+- Long-run S&P 500 returns (~10% a year since 1926): [Hartford Funds](https://hartfordfunds.com/practice-management/client-conversations/investing-for-growth/high-long-term-returns-require-patience.html), [Fidelity](https://www.fidelity.com/learning-center/trading-investing/sp-500-average-return)

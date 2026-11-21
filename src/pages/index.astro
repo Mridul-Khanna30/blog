@@ -1,0 +1,411 @@
+---
+import Base from '../layouts/Base.astro';
+import Avatar from '../components/Avatar.astro';
+import { SITE } from '../site.config';
+import { getPosts, postUrl, formatDate, readingTime } from '../lib/posts';
+
+const posts = await getPosts();
+
+// Split the greeting into words and letters for the typing animation.
+// The last word (your name) gets the amber gradient.
+const words = SITE.greeting.split(' ').map((w) => [...w]);
+const recent = posts.slice(0, 5);
+
+const links = [
+  { href: '/blog', label: 'Writing' },
+  { href: '/category/pitches', label: 'Pitches' },
+  { href: '/bookshelf', label: 'Bookshelf' },
+  { href: '/now', label: 'Now' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<Base>
+  <section class="hero-wrap">
+    <div class="glow" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid"></span>
+    </div>
+    <div class="container home hero">
+      <div class="avatar-in"><Avatar size={96} /></div>
+      <h1 id="greeting" aria-label={SITE.greeting}>
+        {words.map((letters, i) => (
+          <>
+            {i > 0 && ' '}
+            <span class:list={['word', { name: i === words.length - 1 }]} aria-hidden="true">
+              {letters.map((c) => <span class="ch">{c}</span>)}
+            </span>
+          </>
+        ))}
+      </h1>
+      <script is:inline>
+        // Hide the letters before the first paint (only if JS runs and motion is OK).
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('typing');
+      </script>
+      <p class="intro">{SITE.intro}</p>
+      <nav class="links mono" aria-label="Sections">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </nav>
+    </div>
+  </section>
+
+  <div class="container home">
+    {
+      recent.length > 0 ? (
+        <section class="recent">
+          <div class="head">
+            <p class="label">Writing</p>
+            <a class="all mono" href="/blog">
+              all posts <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul>
+            {recent.map((p) => (
+              <li>
+                <a class="row" href={postUrl(p)}>
+                  <span class="title">
+                    {p.data.title}
+                    {p.data.draft && <span class="draft">draft</span>}
+                  </span>
+                  <span class="meta mono">
+                    {formatDate(p.data.date, 'short')} · {readingTime(p.body)} min
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <p class="empty">No posts yet. Run <code>npm run new "My first post"</code>.</p>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  // Typing animation for the greeting: reveals one letter at a time with a blinking caret.
+  const root = document.documentElement;
+  const h1 = document.getElementById('greeting');
+
+  if (h1 && root.classList.contains('typing')) {
+    const letters = [...h1.querySelectorAll<HTMLElement>('.ch')];
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    caret.setAttribute('aria-hidden', 'true');
+
+    const START = 450; // wait for the avatar to settle
+    const SPEED = 75; // ms per letter
+    const PAUSE = 260; // extra beat after punctuation
+
+    let i = 0;
+    const typeNext = () => {
+      const ch = letters[i];
+      ch.classList.add('on');
+      ch.after(caret);
+      i++;
+      if (i < letters.length) {
+        const extra = /[,.!?]/.test(ch.textContent ?? '') ? PAUSE : 0;
+        setTimeout(typeNext, SPEED + extra + Math.random() * 35);
+      } else {
+        root.classList.add('typed'); // reveals the intro, links and posts
+        setTimeout(() => caret.classList.add('done'), 2400);
+      }
+    };
+
+    letters[0].before(caret);
+    setTimeout(typeNext, START);
+  }
+</script>
+
+<style>
+  .home {
+    max-width: calc(40rem + 32px);
+  }
+  /* ---------- Hero + gradient background ---------- */
+  .hero-wrap {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+  }
+  .orb-1 {
+    width: 560px;
+    height: 380px;
+    left: 50%;
+    top: 4%;
+    margin-left: -340px;
+    background: radial-gradient(closest-side, rgba(245, 165, 36, 0.22), transparent);
+  }
+  .orb-2 {
+    width: 460px;
+    height: 320px;
+    left: 50%;
+    top: 22%;
+    margin-left: -60px;
+    background: radial-gradient(closest-side, rgba(217, 89, 38, 0.16), transparent);
+  }
+  /* Faint grid that fades out toward the edges */
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 20%, transparent 75%);
+  }
+  /* Soft fade into the page below */
+  .hero-wrap::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 80px;
+    background: linear-gradient(transparent, var(--bg));
+    z-index: -1;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 5rem 16px 3.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    letter-spacing: -0.035em;
+    margin: 1.25rem 0 0;
+  }
+  .word {
+    display: inline-block;
+  }
+  .name {
+    background: linear-gradient(100deg, #fff 10%, #f5c26b 55%, var(--accent) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .intro {
+    margin: 0.75rem 0 0;
+    max-width: 32rem;
+    color: var(--text-2);
+    font-size: 1.08rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 1.75rem;
+    font-size: 0.82rem;
+  }
+  .links a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .head .label {
+    margin: 0;
+  }
+  .all {
+    font-size: 0.78rem;
+    text-decoration: none;
+  }
+  .arrow {
+    display: inline-block;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.95rem 0;
+    text-decoration: none;
+  }
+  .title {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .row:hover .title {
+    color: #fff;
+  }
+  .meta {
+    color: var(--muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .draft {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-ink);
+    background: var(--muted);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+  .empty {
+    color: var(--text-2);
+    text-align: center;
+  }
+  @media (max-width: 560px) {
+    .hero {
+      padding-top: 3rem;
+    }
+    .row {
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Hero entrance: avatar → greeting types out → intro → links → posts */
+    .avatar-in {
+      animation: pop-in 500ms var(--ease) both;
+    }
+    /* Letters stay in place (so nothing shifts) and appear one by one */
+    :global(html.typing) .ch {
+      visibility: hidden;
+    }
+    :global(html.typing) .ch.on {
+      visibility: visible;
+    }
+    :global(html.typing) .intro,
+    :global(html.typing) .links,
+    :global(html.typing) .recent {
+      opacity: 0;
+    }
+    :global(html.typed) .intro {
+      animation: soft-in 700ms var(--ease) 80ms both;
+    }
+    :global(html.typed) .links {
+      animation: soft-in 600ms var(--ease) 240ms both;
+    }
+    :global(html.typed) .recent {
+      animation: soft-in 600ms var(--ease) 380ms both;
+    }
+    /* Blinking amber caret, same as the one in the header */
+    h1 :global(.caret) {
+      display: inline-block;
+      position: relative;
+      width: 0;
+      height: 0.85em;
+      vertical-align: -0.06em;
+    }
+    h1 :global(.caret)::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 2px;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: caret-blink 1s steps(1) infinite;
+    }
+    h1 :global(.caret.done) {
+      opacity: 0;
+      transition: opacity 400ms ease;
+    }
+    .glow {
+      animation: glow-in 1200ms ease-out both;
+    }
+    .orb-1 {
+      animation: drift-1 14s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      animation: drift-2 18s ease-in-out infinite alternate;
+    }
+    .links a {
+      transition: color var(--dur-fast) var(--ease);
+    }
+    .title {
+      display: inline-block;
+      transition:
+        transform var(--dur) var(--ease),
+        color var(--dur) var(--ease);
+    }
+    .row:hover .title {
+      transform: translateX(4px);
+    }
+    .arrow {
+      transition: transform var(--dur-fast) var(--ease);
+    }
+    .all:hover .arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+  }
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes soft-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes drift-1 {
+    to {
+      transform: translate(60px, 30px) scale(1.08);
+    }
+  }
+  @keyframes drift-2 {
+    to {
+      transform: translate(-70px, -20px) scale(0.94);
+    }
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+title: Writing cheat sheet (draft, only visible locally)
+description: Every component you can use in a post, with copy-paste examples.
+date: 2026-11-21
+category: Notes & ideas
+draft: true
+---
+
+This post is marked `draft: true`, so it only shows up when you run `npm run dev`.
+It **never** gets published. Keep it around as a reference.
+
+## Categories
+
+Every post has one `category:` in its settings block. Pick exactly one of:
+
+- `Investing`
+- `Stock pitches` (use `npm run pitch "Company name"` to start one with the template)
+- `Personal finance`
+- `Notes & ideas`
+
+## Basics
+
+Write normal Markdown: **bold**, *italic*, [links](https://example.com), lists, `code`,
+> quotes
+
+and tables. Files ending in `.mdx` can also use the components below **without importing them**.
+
+## Charts
+
+```mdx
+<Chart
+  type="line"   // line | area | bar | stacked-bar | horizontal-bar
+  title="S&P 500 vs my portfolio"
+  subtitle="Indexed to 100"
+  labels={['2022', '2023', '2024', '2025', '2026']}
+  series={[
+    { name: 'S&P 500', data: [100, 124, 154, 171, 189] },
+    { name: 'My portfolio', data: [100, 119, 147, 170, 193] },
+  ]}
+  format="number"   // number | currency | compact-currency | percent | compact
+  caption="Optional caption"
+  source="Optional source"
+/>
+```
+
+<Chart
+  type="line"
+  title="S&P 500 vs my portfolio"
+  subtitle="Indexed to 100 (example data)"
+  labels={['2022', '2023', '2024', '2025', '2026']}
+  series={[
+    { name: 'S&P 500', data: [100, 124, 154, 171, 189] },
+    { name: 'My portfolio', data: [100, 119, 147, 170, 193] },
+  ]}
+/>
+
+<Chart
+  type="horizontal-bar"
+  title="Portfolio allocation"
+  labels={['US stocks', 'International', 'Bonds', 'Cash', 'Crypto']}
+  series={[{ name: 'Allocation', data: [55, 20, 15, 7, 3] }]}
+  format="percent"
+  decimals={0}
+  height={240}
+/>
+
+<Callout type="tip">
+  Two measures with very different scales (e.g. price and volume)? Use **two charts**, not one chart with two axes.
+  Tip: index both to 100 to compare growth.
+</Callout>
+
+## Headline numbers
+
+```mdx
+<Stats items={[
+  { label: 'Net worth', value: '$84k', delta: '+12% YTD', good: true },
+  { label: 'Debt', value: '$4.1k', delta: '−$2k', good: true },
+]} />
+```
+
+<Stats items={[
+  { label: 'Net worth', value: '$84k', delta: '+12% YTD', good: true },
+  { label: 'Debt', value: '$4.1k', delta: '−$2k', good: true },
+  { label: 'Bills', value: '$1.2k', delta: '+3%', good: false },
+]} />
+
+## Quotes
+
+```mdx
+<Quote by="Warren Buffett" role="Berkshire Hathaway">
+  Price is what you pay. Value is what you get.
+</Quote>
+```
+
+<Quote by="Warren Buffett" role="Berkshire Hathaway">
+  Price is what you pay. Value is what you get.
+</Quote>
+
+## Callouts
+
+<Callout>A plain note.</Callout>
+<Callout type="warning" title="Not advice">Do your own research.</Callout>
+
+## Images
+
+Put the image in the same folder as the post.
+
+```md
+![Alt text describing the image](./photo.jpg)
+```
+
+For a caption, use `Figure` (MDX only):
+
+```mdx
+import photo from './photo.jpg';
+
+<Figure src={photo} alt="My desk setup" caption="Where the writing happens." wide />
+```
+
+Images are automatically resized and optimized.

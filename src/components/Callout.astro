@@ -1,0 +1,61 @@
+---
+/** <Callout type="note|tip|warning" title="Optional">Body text</Callout> */
+interface Props {
+  type?: 'note' | 'tip' | 'warning';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+const meta = {
+  note: { icon: 'ℹ', label: 'Note' },
+  tip: { icon: '✦', label: 'Tip' },
+  warning: { icon: '!', label: 'Heads up' },
+}[type];
+---
+
+<aside class:list={['callout', type]}>
+  <p class="head"><span class="icon" aria-hidden="true">{meta.icon}</span>{title ?? meta.label}</p>
+  <div class="body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    margin: 2rem 0;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    font-family: var(--font-sans);
+    font-size: 0.97rem;
+    line-height: 1.6;
+  }
+  .tip {
+    border-left-color: var(--good);
+  }
+  .warning {
+    border-left-color: var(--bad);
+  }
+  .head {
+    margin: 0 0 0.3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .body :global(p) {
+    margin: 0;
+  }
+  .body :global(p + p) {
+    margin-top: 0.6em;
+  }
+</style>

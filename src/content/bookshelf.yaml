@@ -1,0 +1,25 @@
+# ✏️ Your bookshelf. Add a book by copying a block below.
+#   id:       a unique short name (no spaces)
+#   status:   reading | finished | next
+#   takeaway: one or two sentences: what you learned
+#   rating:   1-5 (optional)
+#
+# The books below are examples. Replace them with your own.
+
+- id: berkshire-letters
+  title: Berkshire Hathaway Shareholder Letters
+  author: Warren Buffett
+  status: reading
+  takeaway: Reading them one year at a time. The clearest explanation of how to think about owning a business.
+  link: https://www.berkshirehathaway.com/letters/letters.html
+
+- id: intelligent-investor
+  title: The Intelligent Investor
+  author: Benjamin Graham
+  status: next
+  takeaway: The book Buffett calls "by far the best book about investing ever written."
+
+- id: psychology-of-money
+  title: The Psychology of Money
+  author: Morgan Housel
+  status: next

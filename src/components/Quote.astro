@@ -1,0 +1,70 @@
+---
+/** <Quote by="Warren Buffett" role="Berkshire Hathaway">The quote text</Quote> */
+interface Props {
+  by: string;
+  role?: string;
+}
+const { by, role } = Astro.props;
+---
+
+<figure class="quote">
+  <span class="mark" aria-hidden="true">“</span>
+  <blockquote><slot /></blockquote>
+  <figcaption>
+    <span class="by">{by}</span>
+    {role && <span class="role">{role}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .quote {
+    position: relative;
+    margin: 2.5rem 0;
+    padding: 1.5rem 1.5rem 1.25rem 3.75rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .mark {
+    position: absolute;
+    left: 1rem;
+    top: 0.5rem;
+    font-family: Georgia, serif;
+    font-size: 4rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+  blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.22rem;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  blockquote :global(p) {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+  .by {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .by::before {
+    content: '— ';
+    color: var(--muted);
+  }
+  .role {
+    color: var(--muted);
+  }
+</style>
