@@ -1,0 +1,106 @@
+---
+title: "My Writing Pipeline, Weekly Schedule & Official Tag List"
+description: "Internal playbook for how I draft, schedule, tag, and publish posts across markets, AI, mindset, and personal experiences."
+date: 2026-11-23
+category: Notes & ideas
+draft: true
+---
+
+> **Internal Reference Only:** Keep `draft: true` on this file so it stays in `src\content\blog\` as a local guide (just like `writing-cheatsheet`) and never publishes to the live site.
+
+---
+
+## 1. The 5 Writing Lanes (Match the Effort to the Topic)
+
+| Lane | Topics Covered | Target Length & Visuals | Turnaround Time |
+| :--- | :--- | :--- | :--- |
+| **Lane 1: Live Market Reactions** | Finance news, market conditions, IPOs, earnings, AI on earnings calls | 300–600 words · Stat row + 1 `<Chart/>` + quote box | **30–45 mins** (Publish within 24 hrs) |
+| **Lane 2: Portfolio & FRC Logs** | Mock portfolios (buys/adds & why), FRC updates, post-mortems (drawdowns, decision logs, rules vs. real life) | 400–800 words · Portfolio chart + thesis bullets + `✦` callout | **45–60 mins** (Weekly / Bi-weekly) |
+| **Lane 3: Quick & Low-Friction** | Daily/weekly brain dumps (walk/commute notes), one chart / one quote / one question, `/now` updates | 100–350 words · Plain text or 1 single visual (no intro/outro) | **10–20 mins** (Anytime) |
+| **Lane 4: AI, ML & Systems Builds** | AI/LLMs/ML concepts, agentic AI learning, agent workflows (worked vs. over-engineered), "What I built today", second-order AI effects, setup tweaks | 700–1,200 words · Workflow diagrams, prompt/code blocks | **1–2 Weeks** (Drafted in 2–3 sessions) |
+| **Lane 5: Deep Personal & Mindset** | Queen's → Durham College mistakes & lessons, how to be confident, mental models & metacognition research, spot-checking biases, "Things I changed my mind about", open questions, study/money habits | 800–1,500+ words · Personal story, minimal charts, honest reflection | **1–2 Weeks** (Drafted in chunks; no expiry) |
+
+---
+
+## 2. The 4-Stage Pipeline (Idea → Live)
+
+1. **Capture (Daily — 2 mins):** Dump messy voice-to-text notes, links, or tickers into phone Notes or Gemini during walks, commutes, or classes. Tag the note `[Lane 1–5]`. Never open VS Code just to brainstorm.
+2. **Draft (`draft: true` — 2–3x/week):**
+   * *Markets/FRC (Lanes 1–2):* Structure rough notes in Gemini with `[T3 AGENT CUE]` placeholders, hand to `t3` agent in one prompt, and preview at `http://localhost:4321`.
+   * *AI/Personal/Mindset (Lanes 4–5):* Run `npm run new "Post Title"` and write the first pass in plain Markdown yourself without worrying about visuals.
+3. **Visuals & Voice Check (`localhost:4321`):** Have the `t3` agent add `<Chart/>` blocks, stat rows, or simple cover illustrations. Read the post once in light and dark mode to make sure it sounds like *you*.
+4. **Ship (`draft: false` → Git Push):** Change `draft: true` to `draft: false`, commit in VS Code Source Control (`Ctrl + Shift + G`), and push to GitHub so Netlify auto-deploys in ~60 seconds.
+
+---
+
+## 3. Weekly Schedule
+
+* **Mon – Thu (Market Hours & Commutes):**
+  * *If big market news hits (30 mins):* Write and publish a **Lane 1** post the same day.
+  * *Anytime (10 mins):* Drop a **Lane 3** brain dump or *One Chart / One Quote / One Question* post.
+* **Friday Afternoon (4:00 – 5:00 PM ET):**
+  * After market close, write a **Lane 2** FRC & Mock Portfolio decision log (even if you made zero trades, log 3 bullets on why you held).
+* **Saturday Morning (60 – 90 mins — Deep Work):**
+  * Alternate weekends between **Lane 4** (AI/ML/Agent builds) and **Lane 5** (Queen's/Durham lessons, confidence, mental models, metacognition). Let Lane 5 drafts sit overnight before editing on Sunday.
+* **Sunday Evening (15 mins — Reset):**
+  * Run `npm run now "..."` to update what you're currently focused on.
+  * Enforce the **2-Draft Cap**: keep at most **two** unfinished `draft: true` folders in `src\content\blog\` at once.
+
+---
+
+## 4. Official Master Tag List (Do Not Invent New Tags Unless Necessary)
+
+Pick **1 to 3 lowercase hyphenated tags** per post (`tags: [tag-one, tag-two]`). Only use tags that genuinely fit.
+
+### Format & Thinking Tags
+* `brain-dump`: Short, raw, unpolished notes from a walk, commute, or late-night rabbit hole with no formal structure.
+* `post-mortem`: Reviews of something that already happened (earnings reaction, IPO, FRC/portfolio trade or drawdown, or AI workflow test)—what I expected vs. what happened.
+* `prediction`: Forward-looking opinions, forecasts, or theses about markets, AI, tech, or future trends.
+* `changed-my-mind`: Revisiting an earlier opinion, thesis, or prediction to explain why my view shifted or what I got wrong.
+* `quick-note`: Short, low-friction posts (one chart, one quote, one observation, or an open question) without a deep dive.
+
+### Finance & Markets Tags
+* `investing`: General investing principles, compounding, long-term value investing, and foundational investing lessons.
+* `frc`: Anything related to FRC stock competitions—performance, strategy, rules, trades, or adjustments.
+* `mock-portfolio`: Updates, buys/adds/trims, theses, or reflections on mock portfolios.
+* `earnings`: Earnings reports, guidance, beats/misses, or how companies talk about AI on earnings calls.
+* `ipos`: IPO news, debuts, valuations, or sentiment around new listings.
+* `macro`: Broader market conditions, economic news, central banks, rates, inflation, or market-wide swings.
+
+### AI & Thinking Tags
+* `agentic-ai`: Learning about AI agents, building/testing agent workflows, where agents help, and where they loop or feel over-engineered.
+* `llms`: Large language models, prompting, model behavior, capabilities, or practical LLM experiments.
+* `ml`: Machine learning concepts, algorithms, training/data ideas, or foundational ML topics.
+* `mental-models`: Frameworks, decision-making models, and applying them to markets or life problems.
+* `metacognition`: Thinking about how I think—biases, framing, blind spots, self-monitoring, or research on cognition and learning.
+
+### Personal, Mindset & Learning Tags
+* `reflection`: Personal life stories, experiences, mindset growth, confidence, and lessons learned from past transitions (e.g., Queen's → Durham College → TMU).
+* `learning-log`: Notes on what I am actively studying or practicing, study habits, what clicked, and what confused me.
+* `setup`: Changes to tools, note-taking systems, research workflows, or blog/agent setup.
+* `rabbit-hole`: Random curiosities, obsessions, money habits, or non-core topics I got pulled into.
+
+---
+
+## 5. Copy-Paste 5-Minute Starters
+
+### Starter A: FRC & Mock Portfolio Log
+```markdown
+---
+title: "[FRC / Mock Portfolio] Week of YYYY-MM-DD: [Main Move or Takeaway]"
+description: "One-sentence summary of what I changed, held, or learned this week."
+date: 2026-11-23
+category: Markets & Investing
+tags: [frc, mock-portfolio]
+draft: true
+---
+
+### What Changed This Week
+* **Bought / Added:** [Ticker] — [1 sentence on the catalyst or thesis]
+* **Trimmed / Sold:** [Ticker] — [1 sentence on why I exited or cut risk]
+* **Held / Watchlist:** [Ticker] — [Why I did nothing and what I am waiting for]
+
+### The Thesis & Risk Check
+[2–3 short sentences on what has to go right for this move to work, and what would prove me wrong.]
+
+> **✦ Looking back / Rule check:** [One honest note on bias, competition rules vs. real-world investing, or sizing.]
