@@ -14,9 +14,12 @@ const archive = await Promise.all(older.map(async (e) => ({ e, Content: (await r
       <p class="label">/now</p>
       <h1>What I'm doing now</h1>
       <p>
-        What I'm working on, reading, learning and thinking about at the moment. Inspired by the
-        <a href="https://nownownow.com/about">now page</a> movement.
-      </p>
+  What I'm working on, reading, learning and thinking about at the moment. Inspired by the{' '}
+  <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer">
+    now page
+  </a>{' '}
+  movement.
+</p>
     </header>
 
     {latest ? <NowCard entry={latest} /> : <p>Nothing yet. Run <code>npm run now</code>.</p>}
