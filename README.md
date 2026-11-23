@@ -10,7 +10,7 @@ Run these in this folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Live preview at http://localhost:4321 (refreshes as you type) |
+| `npm run dev` | Live preview at http://localhost:4322 (refreshes as you type) |
 | `npm run new "My post title"` | Creates a new draft post |
 | `npm run pitch "Company name"` | Creates a stock pitch with all the sections laid out |
 | `npm run now` | Adds today's "what I'm doing right now" update |
