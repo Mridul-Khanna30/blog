@@ -1,112 +1,118 @@
 ---
-import { postUrl, formatDate, readingTime, type Post } from '../lib/posts';
-const { posts, showCategory = true } = Astro.props as { posts: Post[]; showCategory?: boolean };
+// Posts grouped by year: "2026 | Title ........ 24/11 [Investing]"
+import { postUrl, readingTime, categoryTag, dayMonth, byYear, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  showCategory?: boolean;
+  /** Show reading time under each title (Writing page) */
+  detailed?: boolean;
+  /** Shorten titles at the first colon (home page) */
+  short?: boolean;
+}
+const { posts, showCategory = true, detailed = false, short = false } = Astro.props;
 ---
 
-<ul class="posts">
+<div class="years">
   {
-    posts.map((p) => (
-      <li>
-        <a href={postUrl(p)} class="row">
-          <div class="main">
-            {showCategory && <p class="label">{p.data.category}</p>}
-            <h3>
-              {p.data.title}
-              {p.data.draft && <span class="draft">draft</span>}
-            </h3>
-            <p class="desc">{p.data.description}</p>
-          </div>
-          <p class="meta mono">
-            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date, 'short')}</time>
-            <span>{readingTime(p.body)} min</span>
-          </p>
-        </a>
-      </li>
+    byYear(posts).map(([year, list]) => (
+      <div class="year">
+        <span class="y">{year}</span>
+        <ul>
+          {list.map((p) => {
+            const tag = categoryTag(p.data.category);
+            const title = short ? p.data.title.split(':')[0] : p.data.title;
+            return (
+              <li>
+                <a class="post" href={postUrl(p)}>
+                  <span class="t">
+                    <span class="title">
+                      {title}
+                      {p.data.draft && <span class="draft">draft</span>}
+                    </span>
+                    {detailed && <span class="sub">{readingTime(p.body)} min read</span>}
+                  </span>
+                  <span class="meta">
+                    <time datetime={p.data.date.toISOString()}>{dayMonth(p.data.date)}</time>
+                    {showCategory && <span class="chip" style={`--c:${tag.color}`}>{tag.label}</span>}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     ))
   }
-</ul>
+</div>
 
 <style>
-  .posts {
+  .year {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .y,
+  time,
+  .sub {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .y {
+    line-height: 1.75rem;
+  }
+  ul {
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  li + li {
-    border-top: 1px solid var(--border);
-  }
-  .row {
+  .post {
     display: flex;
     justify-content: space-between;
-    gap: 1.5rem;
-    padding: 1.2rem 0;
+    align-items: center;
+    gap: 1rem;
+    padding: 0 0 1.6rem;
+    color: var(--text);
     text-decoration: none;
-    color: inherit;
   }
-  .label {
-    margin: 0 0 0.3rem;
-  }
-  h3 {
-    margin: 0;
-    font-size: 1.12rem;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .row:hover h3 {
-    color: #fff;
-  }
-  .desc {
-    margin: 0.3rem 0 0;
-    color: var(--text-2);
-    font-size: 0.93rem;
-  }
-  .row:hover .desc {
-    color: var(--text);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    h3,
-    .desc {
-      transition:
-        transform var(--dur) var(--ease),
-        color var(--dur) var(--ease);
-    }
-    .row:hover h3 {
-      transform: translateX(4px);
-    }
-  }
-  .meta {
-    margin: 0;
-    padding-top: 1.35rem;
+  .t {
     display: flex;
     flex-direction: column;
-    align-items: flex-end;
-    gap: 0.1rem;
-    font-size: 0.75rem;
-    color: var(--muted);
-    white-space: nowrap;
+  }
+  .title {
+    line-height: 1.75rem;
+  }
+  .post:hover .title {
+    color: var(--accent);
+  }
+  .sub {
+    font-size: 0.8125rem;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
   }
   .draft {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--accent-ink);
-    background: var(--muted);
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
     margin-left: 0.5rem;
     vertical-align: middle;
   }
-  @media (max-width: 560px) {
-    .row {
-      flex-direction: column;
-      gap: 0.3rem;
+  @media (max-width: 640px) {
+    .year {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
     }
-    .meta {
-      flex-direction: row;
-      gap: 0.75rem;
-      padding-top: 0;
+    .post {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
     }
   }
 </style>

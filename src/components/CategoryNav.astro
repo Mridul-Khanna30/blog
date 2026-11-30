@@ -7,7 +7,7 @@ const { current } = Astro.props as { current?: string };
   <a class="chip" href="/blog" aria-current={!current ? 'page' : undefined}>All</a>
   {
     CATEGORIES.map((c) => (
-      <a class="chip" href={`/category/${c.slug}`} aria-current={current === c.slug ? 'page' : undefined}>
+      <a class="chip" style={`--c:var(--tag-${c.slug})`} href={`/category/${c.slug}`} aria-current={current === c.slug ? 'page' : undefined}>
         {c.name}
       </a>
     ))
@@ -18,7 +18,7 @@ const { current } = Astro.props as { current?: string };
   .cat-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin: 1.25rem 0 0.5rem;
+    gap: 8px;
+    margin: 2rem 0 0;
   }
 </style>

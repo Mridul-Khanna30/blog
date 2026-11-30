@@ -37,3 +37,24 @@ export const formatDate = (d: Date, style: 'long' | 'short' = 'long') =>
     day: 'numeric',
     timeZone: 'UTC',
   });
+
+/** Pastel pill colour + short label for a category (see --tag-* in global.css). */
+const SHORT: Record<string, string> = { investing: 'Investing', pitches: 'Pitch', 'personal-finance': 'Money', notes: 'Notes' };
+export const categoryTag = (name: string) => {
+  const c = categoryOf(name);
+  return { label: SHORT[c.slug] ?? c.name, color: `var(--tag-${c.slug})`, href: `/category/${c.slug}` };
+};
+
+/** "24/11" style day/month, as used in post rows. */
+export const dayMonth = (d: Date) =>
+  `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+
+/** Group posts by year, newest year first (posts are already sorted). */
+export function byYear(posts: Post[]) {
+  const map = new Map<number, Post[]>();
+  for (const p of posts) {
+    const y = p.data.date.getUTCFullYear();
+    map.set(y, [...(map.get(y) ?? []), p]);
+  }
+  return [...map.entries()];
+}

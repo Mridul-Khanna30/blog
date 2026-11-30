@@ -1,0 +1,115 @@
+---
+// Interactive "network" background: drifting dots joined by faint lines.
+// Dots near the cursor turn blue, link to it, and drift away from it.
+// Sits behind all content; static (one frame) for people who prefer reduced motion.
+---
+
+<canvas id="network-bg" aria-hidden="true"></canvas>
+
+<script>
+  const cv = document.getElementById('network-bg') as HTMLCanvasElement | null;
+  const ctx = cv?.getContext('2d');
+  if (cv && ctx) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const mouse = { x: -9999, y: -9999 };
+    type P = { x: number; y: number; vx: number; vy: number };
+    let pts: P[] = [];
+    let W = 0;
+    let H = 0;
+
+    addEventListener('pointermove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    document.addEventListener('pointerleave', () => {
+      mouse.x = mouse.y = -9999;
+    });
+
+    const resize = () => {
+      W = innerWidth;
+      H = innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(140, Math.round((W * H) / 14000));
+      pts = Array.from({ length: n }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+      }));
+      if (reduce) draw();
+    };
+
+    const blue = (a: number) => `rgba(14,99,255,${a})`;
+    const grey = (a: number) => `rgba(110,115,148,${a})`;
+
+    function draw() {
+      ctx!.clearRect(0, 0, W, H);
+      for (const p of pts) {
+        if (!reduce) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > W) p.vx *= -1;
+          if (p.y < 0 || p.y > H) p.vy *= -1;
+          const dx = mouse.x - p.x;
+          const dy = mouse.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 160 && d > 0) {
+            p.x -= (dx / d) * 0.6;
+            p.y -= (dy / d) * 0.6;
+          }
+        }
+      }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          const a = pts[i];
+          const b = pts[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 130) {
+            ctx!.strokeStyle = grey(0.18 * (1 - d / 130));
+            ctx!.beginPath();
+            ctx!.moveTo(a.x, a.y);
+            ctx!.lineTo(b.x, b.y);
+            ctx!.stroke();
+          }
+        }
+      }
+      for (const p of pts) {
+        const d = Math.hypot(mouse.x - p.x, mouse.y - p.y);
+        if (d < 200) {
+          ctx!.strokeStyle = blue(0.35 * (1 - d / 200));
+          ctx!.beginPath();
+          ctx!.moveTo(p.x, p.y);
+          ctx!.lineTo(mouse.x, mouse.y);
+          ctx!.stroke();
+        }
+        ctx!.fillStyle = d < 200 ? blue(0.7) : grey(0.35);
+        ctx!.beginPath();
+        ctx!.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+    }
+
+    const loop = () => {
+      if (!document.hidden) draw();
+      requestAnimationFrame(loop);
+    };
+
+    resize();
+    addEventListener('resize', resize);
+    if (!reduce) loop();
+  }
+</script>
+
+<style>
+  #network-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>

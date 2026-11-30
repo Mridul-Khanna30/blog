@@ -7,10 +7,8 @@ import Stats from '../../components/Stats.astro';
 import Callout from '../../components/Callout.astro';
 import Figure from '../../components/Figure.astro';
 import Quote from '../../components/Quote.astro';
-import Avatar from '../../components/Avatar.astro';
 import Newsletter from '../../components/Newsletter.astro';
-import { SITE } from '../../site.config';
-import { getPosts, postUrl, slugOf, formatDate, readingTime, categoryUrl, type Post } from '../../lib/posts';
+import { getPosts, postUrl, slugOf, formatDate, readingTime, categoryTag, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -24,33 +22,34 @@ const { post, newer, older } = Astro.props as { post: Post; newer?: Post; older?
 const { Content, headings } = await render(post);
 const { title, description, date, updated, category, cover, coverAlt } = post.data;
 const toc = headings.filter((h) => h.depth === 2);
+const tag = categoryTag(category);
+// Descriptions may contain **bold** markdown; show them as plain text.
+const plainDesc = description.replace(/\*\*/g, '');
 ---
 
-<Base title={title} description={description} image={cover?.src}>
+<Base title={title} description={plainDesc} image={cover?.src}>
   <article class="container narrow">
     <header class="post-head">
-      <a class="label" href={categoryUrl(category)}>{category}</a>
+      <p class="meta">
+        <a href="/blog">← Writings</a>
+        <span aria-hidden="true">·</span>
+        <time datetime={date.toISOString()}>{formatDate(date, 'short')}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingTime(post.body)} min read</span>
+        {updated && <><span aria-hidden="true">·</span><span>updated {formatDate(updated, 'short')}</span></>}
+        <a class="chip" style={`--c:${tag.color}`} href={tag.href}>{category}</a>
+      </p>
       <h1>{title}</h1>
-      <p class="desc">{description}</p>
-      <div class="byline">
-        <Avatar size={34} />
-        <p class="mono">
-          <span class="who">{SITE.author}</span>
-          <span>
-            <time datetime={date.toISOString()}>{formatDate(date, 'short')}</time> · {readingTime(post.body)} min read
-            {updated && <> · updated {formatDate(updated, 'short')}</>}
-          </span>
-        </p>
-      </div>
+      <p class="desc">{plainDesc}</p>
     </header>
 
     {cover && (
-      <Image class="cover" src={cover} alt={coverAlt ?? ''} widths={[640, 960, 1400]} sizes="(max-width: 760px) 100vw, 760px" loading="eager" />
+      <Image class="cover" src={cover} alt={coverAlt ?? ''} widths={[640, 960, 1400]} sizes="(max-width: 640px) 100vw, 576px" loading="eager" />
     )}
 
     {toc.length >= 3 && (
       <details class="toc card">
-        <summary class="mono">On this page</summary>
+        <summary>On this page</summary>
         <ol>
           {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
         </ol>
@@ -64,58 +63,61 @@ const toc = headings.filter((h) => h.depth === 2);
     <Newsletter />
 
     <nav class="pager" aria-label="More posts">
-      {older ? <a class="card" href={postUrl(older)}><span class="mono">← older</span>{older.data.title}</a> : <span></span>}
-      {newer ? <a class="card next" href={postUrl(newer)}><span class="mono">newer →</span>{newer.data.title}</a> : <span></span>}
+      {older ? <a href={postUrl(older)}><span>← Older</span>{older.data.title}</a> : <span></span>}
+      {newer ? <a class="next" href={postUrl(newer)}><span>Newer →</span>{newer.data.title}</a> : <span></span>}
     </nav>
   </article>
 </Base>
 
 <style>
   .post-head {
-    padding: 3.25rem 0 1.75rem;
+    padding: 10rem 0 2rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    margin: 0 0 1.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .meta a:not(.chip) {
+    color: var(--muted);
+  }
+  .meta a:not(.chip):hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .meta .chip {
+    margin-left: 0.25rem;
   }
   h1 {
-    font-size: clamp(2rem, 5.5vw, 2.9rem);
-    letter-spacing: -0.035em;
-    margin: 0.6rem 0 0.75rem;
+    font-size: 1.875rem;
+    line-height: 2.75rem;
+    font-weight: 400;
+    margin: 0 0 1rem;
   }
   .desc {
-    font-size: 1.18rem;
+    font-size: 1.0625rem;
     color: var(--text-2);
-    margin: 0 0 1.4rem;
-  }
-  .byline {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-  }
-  .byline p {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    font-size: 0.75rem;
-    color: var(--muted);
-    line-height: 1.45;
-  }
-  .who {
-    color: var(--text);
-    font-weight: 600;
   }
   .cover {
     width: 100%;
     border-radius: var(--radius);
     margin-bottom: 2rem;
-    border: 1px solid var(--border);
   }
   .toc {
     margin: 0 0 2.25rem;
     padding: 0.75rem 1rem;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
   .toc summary {
     cursor: pointer;
-    font-size: 0.78rem;
-    color: var(--accent);
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--text);
   }
   .toc ol {
     margin: 0.6rem 0 0.2rem;
@@ -126,40 +128,50 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .toc a {
     color: var(--text-2);
-    text-decoration: none;
   }
   .toc a:hover {
     color: var(--accent);
+    text-decoration: none;
   }
   .pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
   }
   .pager a {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding: 0.9rem 1rem;
-    text-decoration: none;
     color: var(--text);
-    font-weight: 600;
+    text-decoration: none;
   }
   .pager a:hover {
-    border-color: var(--accent);
+    color: var(--accent);
   }
   .pager span {
-    font-size: 0.72rem;
+    font-family: var(--font-serif);
+    font-style: italic;
     color: var(--muted);
-    font-weight: 400;
   }
   .pager .next {
     text-align: right;
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
+    .post-head {
+      padding-top: 7rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      line-height: 2.1rem;
+    }
     .pager {
       grid-template-columns: 1fr;
+    }
+    .pager .next {
+      text-align: left;
     }
   }
 </style>

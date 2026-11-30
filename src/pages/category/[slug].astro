@@ -22,15 +22,14 @@ const { category, posts } = Astro.props as {
 <Base title={category.name} description={category.blurb}>
   <div class="container narrow">
     <header class="page-head">
-      <p class="label">Category</p>
-      <h1>{category.name}</h1>
+      <h1><em>{category.name}</em>.</h1>
       <p>{category.blurb}</p>
       <CategoryNav current={category.slug} />
     </header>
 
     {
       posts.length ? (
-        <PostList posts={posts} showCategory={false} />
+        <PostList posts={posts} showCategory={false} detailed />
       ) : (
         <p class="empty card">
           Nothing here yet.
@@ -47,8 +46,8 @@ const { category, posts } = Astro.props as {
 
 <style>
   .empty {
-    margin-top: 1rem;
-    padding: 1.25rem;
+    margin-top: 0.5rem;
+    padding: 1rem 1.15rem;
     color: var(--text-2);
   }
   code {

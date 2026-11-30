@@ -1,66 +1,14 @@
 ---
 // Layout for simple standalone pages written in Markdown/MDX (e.g. src/pages/about.mdx)
 import Base from './Base.astro';
-import Avatar from '../components/Avatar.astro';
 const { frontmatter } = Astro.props;
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <div class="page-wrap">
-    <!-- Grid ("checks") background that fades out from the centre -->
-    <div class="checks" aria-hidden="true"></div>
-    <article class="container narrow">
-      <header class="page-head">
-        {frontmatter.avatar !== false && <Avatar size={72} />}
-        <h1>{frontmatter.title}</h1>
-      </header>
-      <div class="prose"><slot /></div>
-    </article>
-  </div>
+  <article class="container narrow">
+    <header class="page-head">
+      <h1><em>{frontmatter.title}</em>.</h1>
+    </header>
+    <div class="prose"><slot /></div>
+  </article>
 </Base>
-
-<style>
-  .page-head h1 {
-    margin-top: 1rem;
-  }
-  .page-wrap {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-  }
-  .checks {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 900px;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
-    background-size: 44px 44px;
-    background-position: center top;
-    mask-image: radial-gradient(ellipse 55% 60% at 50% 30%, #000 15%, transparent 72%);
-    -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 30%, #000 15%, transparent 72%);
-  }
-  @media (max-width: 560px) {
-    .checks {
-      mask-image: radial-gradient(ellipse 90% 55% at 50% 25%, #000 15%, transparent 72%);
-      -webkit-mask-image: radial-gradient(ellipse 90% 55% at 50% 25%, #000 15%, transparent 72%);
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .checks {
-      animation: checks-in 900ms ease-out both;
-    }
-  }
-  @keyframes checks-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-</style>

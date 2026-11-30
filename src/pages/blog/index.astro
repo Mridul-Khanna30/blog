@@ -5,42 +5,16 @@ import CategoryNav from '../../components/CategoryNav.astro';
 import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
-
-// Group by year
-const byYear = new Map<number, typeof posts>();
-for (const p of posts) {
-  const y = p.data.date.getUTCFullYear();
-  byYear.set(y, [...(byYear.get(y) ?? []), p]);
-}
 ---
 
 <Base title="Writing" description="Everything I've written, newest first.">
   <div class="container narrow">
     <header class="page-head">
-      <p class="label">Archive</p>
-      <h1>Writing</h1>
+      <h1><em>Writings</em>.</h1>
       <p>{posts.length} {posts.length === 1 ? 'post' : 'posts'} on investing, businesses, money and ideas.</p>
       <CategoryNav />
     </header>
 
-    {
-      [...byYear.entries()].map(([year, list]) => (
-        <section>
-          <h2 class="year mono">{year}</h2>
-          <PostList posts={list} />
-        </section>
-      ))
-    }
+    <PostList posts={posts} detailed />
   </div>
 </Base>
-
-<style>
-  .year {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    margin: 1.5rem 0 0;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border);
-  }
-</style>
