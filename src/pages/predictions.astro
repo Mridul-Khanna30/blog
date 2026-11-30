@@ -1,0 +1,119 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatDate } from '../lib/posts';
+
+const items = (await getCollection('predictions')).sort((a, b) => b.data.made.valueOf() - a.data.made.valueOf());
+const resolved = items.filter((p) => p.data.status !== 'pending');
+const right = resolved.filter((p) => p.data.status === 'right').length;
+const partly = resolved.filter((p) => p.data.status === 'partly').length;
+const pending = items.length - resolved.length;
+const score = resolved.length ? Math.round(((right + partly * 0.5) / resolved.length) * 100) : null;
+
+const STATUS = {
+  pending: { label: 'Pending', color: 'var(--surface-2)' },
+  right: { label: 'Right', color: 'var(--tag-investing)' },
+  wrong: { label: 'Wrong', color: 'var(--tag-pitches)' },
+  partly: { label: 'Partly', color: 'var(--tag-personal-finance)' },
+} as const;
+---
+
+<Base title="Predictions" description="Calls I've made on markets, AI and more, and how they turned out.">
+  <div class="container narrow">
+    <header class="page-head">
+      <h1>My <em>predictions</em>, scored.</h1>
+      <p>Forecasts from my posts, kept honest. Each one gets marked right or wrong once it resolves.</p>
+    </header>
+
+    <div class="score card">
+      <div><b>{score === null ? '—' : `${score}%`}</b><span>hit rate</span></div>
+      <div><b>{right}<span class="of"> / {resolved.length}</span></b><span>right of resolved</span></div>
+      <div><b>{pending}</b><span>still pending</span></div>
+    </div>
+
+    <ul class="list">
+      {
+        items.map(({ data: p }) => (
+          <li>
+            <div class="main">
+              <p class="claim">{p.claim}</p>
+              <p class="meta">
+                Made {formatDate(p.made, 'short')}
+                {p.resolves && <> · resolves {formatDate(p.resolves, 'short')}</>}
+                {p.post && <> · <a href={`/blog/${p.post}`}>from the post</a></>}
+              </p>
+              {p.note && <p class="note">{p.note}</p>}
+            </div>
+            <span class="chip" style={`--c:${STATUS[p.status].color}`}>{STATUS[p.status].label}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .score {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+  .score div {
+    display: flex;
+    flex-direction: column;
+  }
+  .score b {
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  .score .of {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .score span {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  p {
+    margin: 0;
+  }
+  .meta,
+  .note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .meta a {
+    color: var(--muted);
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+  .meta a:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 560px) {
+    .score {
+      grid-template-columns: 1fr;
+    }
+    li {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+</style>

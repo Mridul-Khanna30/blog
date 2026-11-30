@@ -9,7 +9,6 @@ coverAlt: Illustration of a glowing green stock chart breaking upward through st
 draft: false
 ---
 
-import fearGreed from './fear-greed.svg';
 
 On Friday, everyone was bracing for a financial meltdown. This morning, **$3 trillion got added to the US stock market in the first 10 minutes of trading.**
 
@@ -63,7 +62,7 @@ Here is the craziest part of today's $3 trillion surge: **market sentiment is st
 
 Even after this morning's massive green candles, the **CNN Fear & Greed Index is sitting at 19 out of 100** (up from 10–14 on Friday), keeping the market firmly locked in **"Extreme Fear."**
 
-<Figure src={fearGreed} alt="Two Fear and Greed gauges side by side: Friday's close at about 12 and Monday morning at 19, both in the red Extreme Fear zone" caption="CNN Fear & Greed Index snapshot: Friday's close (~10–14) vs. Monday morning (19). A $3T rally, and the needle barely moved out of Extreme Fear." wide />
+<Gauge value={19} previous={12} title="CNN Fear & Greed Index" caption="Friday's close (~10–14) vs. Monday morning (19). A $3T rally, and the needle barely moved out of Extreme Fear." />
 
 Why the disconnect? Because a single CEO coming back doesn't erase everything else hanging over the market:
 

@@ -1,0 +1,24 @@
+# ✏️ Prediction tracker. Add a prediction by copying a block below.
+#   id:       a unique short name (no spaces)
+#   claim:    the prediction, in one sentence
+#   made:     date you made it (YYYY-MM-DD)
+#   resolves: date you'll check it (optional)
+#   status:   pending | right | wrong | partly
+#   post:     slug of the post it came from (optional), e.g. frc-challenge-mid-semester-update-2026
+#   note:     what actually happened, once resolved (optional)
+#
+# These two come from your posts. Check the wording and edit freely.
+
+- id: memory-peak-cycle
+  claim: The "AI memory cycle has peaked" selloff is overdone; SK hynix's sold-out HBM backlog wins out.
+  made: 2026-11-24
+  resolves: 2027-06-30
+  status: pending
+  post: frc-challenge-mid-semester-update-2026
+
+- id: frc-podium
+  claim: TMU Investments holds a top-3 finish in the Fall 2026 FRC Challenge.
+  made: 2026-11-24
+  resolves: 2026-12-31
+  status: pending
+  post: frc-challenge-mid-semester-update-2026

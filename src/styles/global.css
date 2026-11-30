@@ -369,3 +369,8 @@ a.chip:hover {
     overflow-x: auto;
   }
 }
+
+/* Elements hidden by scripts (e.g. the tag filter) stay hidden even if a component sets display */
+[hidden] {
+  display: none !important;
+}

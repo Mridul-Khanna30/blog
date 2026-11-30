@@ -23,7 +23,7 @@ const { posts, showCategory = true, detailed = false, short = false } = Astro.pr
             const tag = categoryTag(p.data.category);
             const title = short ? p.data.title.split(':')[0] : p.data.title;
             return (
-              <li>
+              <li data-tags={p.data.tags.join(' ')}>
                 <a class="post" href={postUrl(p)}>
                   <span class="t">
                     <span class="title">

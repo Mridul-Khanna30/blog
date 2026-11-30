@@ -1,6 +1,7 @@
 ---
 /**
- * <Stats> — a row of headline numbers.
+ * <Stats> — a row of headline numbers. The first number in each value counts up
+ * from 0 when the row scrolls into view.
  *
  * <Stats items={[
  *   { label: 'Savings rate', value: '38%', delta: '+6 pts', good: true },
@@ -23,7 +24,7 @@ const { items } = Astro.props as { items: Item[] };
     items.map((it) => (
       <div class="stat card">
         <p class="label">{it.label}</p>
-        <p class="value">{it.value}</p>
+        <p class="value" data-count>{it.value}</p>
         {it.delta && (
           <p class:list={['delta', { good: it.good === true, bad: it.good === false }]}>
             <span aria-hidden="true">{it.good === true ? '▲' : it.good === false ? '▼' : '•'}</span>
@@ -36,6 +37,46 @@ const { items } = Astro.props as { items: Item[] };
     ))
   }
 </div>
+
+<script>
+  // The real value is already in the HTML, so this is purely decorative:
+  // it does nothing without JS or for people who prefer reduced motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const run = (el: HTMLElement) => {
+      const full = el.textContent ?? '';
+      const m = full.match(/-?\d[\d,]*(\.\d+)?/);
+      if (!m || m.index === undefined) return;
+      const target = parseFloat(m[0].replace(/,/g, ''));
+      const decimals = m[1] ? m[1].length - 1 : 0;
+      const before = full.slice(0, m.index);
+      const after = full.slice(m.index + m[0].length);
+      const fmt = (v: number) =>
+        v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      el.setAttribute('aria-label', full);
+      const t0 = performance.now();
+      const DUR = 1100;
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / DUR);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = before + fmt(target * eased) + after;
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = full;
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.querySelectorAll<HTMLElement>('[data-count]').forEach(run);
+          io.unobserve(e.target);
+        }
+      },
+      { threshold: 0.4 },
+    );
+    document.querySelectorAll('.stats').forEach((s) => io.observe(s));
+  }
+</script>
 
 <style>
   .stats {
@@ -56,8 +97,9 @@ const { items } = Astro.props as { items: Item[] };
     color: var(--text-2);
   }
   .value {
-    font-size: 1.75rem;
-    font-weight: 700;
+    font-size: 1.6rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     line-height: 1.25;
     margin-top: 0.2rem;

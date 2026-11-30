@@ -1,0 +1,123 @@
+---
+// Tag bubbles sized by how many posts use each tag. Clicking one filters the
+// post list on the same page (rows need data-tags, see PostList.astro).
+import type { Post } from '../lib/posts';
+
+const { posts } = Astro.props as { posts: Post[] };
+const counts = new Map<string, number>();
+for (const p of posts) for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+const max = Math.max(1, ...tags.map(([, n]) => n));
+const size = (n: number) => Math.round(64 + (n / max) * 34); // 64–98px
+---
+
+{
+  tags.length > 0 && (
+    <div class="tags">
+      <div class="bubbles" role="group" aria-label="Filter posts by tag">
+        {tags.map(([t, n]) => (
+          <button type="button" data-tag={t} aria-pressed="false" style={`--s:${size(n)}px`}>
+            <span>#{t}</span>
+            <small>{n}</small>
+          </button>
+        ))}
+      </div>
+      <p class="status" aria-live="polite"></p>
+    </div>
+  )
+}
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('.tags');
+  if (wrap) {
+    const buttons = [...wrap.querySelectorAll<HTMLButtonElement>('button[data-tag]')];
+    const status = wrap.querySelector<HTMLElement>('.status')!;
+    const rows = [...document.querySelectorAll<HTMLElement>('li[data-tags]')];
+    let active: string | null = null;
+
+    const apply = () => {
+      let shown = 0;
+      for (const li of rows) {
+        const match = !active || (li.dataset.tags ?? '').split(' ').includes(active);
+        li.hidden = !match;
+        if (match) shown++;
+      }
+      // Hide year groups that end up empty.
+      document.querySelectorAll<HTMLElement>('.year').forEach((y) => {
+        y.hidden = !y.querySelector('li:not([hidden])');
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === active)));
+      status.textContent = active ? `${shown} ${shown === 1 ? 'post' : 'posts'} tagged #${active} · click again to clear` : '';
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', () => {
+        active = active === b.dataset.tag ? null : b.dataset.tag!;
+        apply();
+      }),
+    );
+  }
+</script>
+
+<style>
+  .tags {
+    margin: 1.75rem 0 2.5rem;
+  }
+  .bubbles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    padding: 6px;
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.68rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease);
+  }
+  button:hover {
+    transform: scale(1.06);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button[aria-pressed='true'] {
+    background: var(--accent);
+    color: #fff;
+  }
+  small {
+    opacity: 0.7;
+    font-size: 0.65rem;
+  }
+  .status {
+    margin: 0.75rem 0 0;
+    min-height: 1.3em;
+    font: italic 0.9rem var(--font-serif);
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+    button:hover {
+      transform: none;
+    }
+  }
+</style>

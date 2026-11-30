@@ -1,0 +1,158 @@
+---
+// GitHub-style calendar of the last 26 weeks of published posts (built at deploy time).
+import { getCollection } from 'astro:content';
+
+const WEEKS = 26;
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+const key = (d: Date) => d.toISOString().slice(0, 10);
+const counts = new Map<string, { n: number; titles: string[] }>();
+for (const p of posts) {
+  const k = key(p.data.date);
+  const c = counts.get(k) ?? { n: 0, titles: [] };
+  c.n++;
+  c.titles.push(p.data.title);
+  counts.set(k, c);
+}
+
+// Grid ends on the Saturday of the current week; columns are weeks, rows Sun–Sat.
+const today = new Date();
+const end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + (6 - today.getUTCDay())));
+const start = new Date(end);
+start.setUTCDate(end.getUTCDate() - (WEEKS * 7 - 1));
+const todayKey = key(today);
+
+const weeks: { k: string; n: number; tip: string; future: boolean }[][] = [];
+const months: { col: number; label: string }[] = [];
+for (let w = 0; w < WEEKS; w++) {
+  const col = [];
+  for (let d = 0; d < 7; d++) {
+    const day = new Date(start);
+    day.setUTCDate(start.getUTCDate() + w * 7 + d);
+    const k = key(day);
+    const c = counts.get(k);
+    const label = day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    col.push({ k, n: c?.n ?? 0, future: k > todayKey, tip: c ? `${label}: ${c.titles.join(' · ')}` : `${label}: no posts` });
+    if (day.getUTCDate() === 1) months.push({ col: w, label: day.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) });
+  }
+  weeks.push(col);
+}
+const inRange = [...counts.entries()].filter(([k]) => k >= key(start) && k <= todayKey);
+const total = inRange.reduce((s, [, c]) => s + c.n, 0);
+const days = inRange.length;
+const level = (n: number) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : 3);
+---
+
+<figure class="heatmap">
+  <div class="scroll">
+    <div class="grid" style={`--weeks:${WEEKS}`}>
+      <div class="months">
+        {months.map((m) => <span style={`grid-column:${m.col + 1}`}>{m.label}</span>)}
+      </div>
+      <div class="cells">
+        {weeks.map((col) => (
+          <div class="col">
+            {col.map((c) => <i class:list={[`l${level(c.n)}`, { future: c.future }]} title={c.future ? undefined : c.tip} />)}
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    {total} {total === 1 ? 'post' : 'posts'} on {days} {days === 1 ? 'day' : 'days'} in the last 6 months
+    <span class="legend">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> More</span>
+  </figcaption>
+</figure>
+
+<style>
+  .heatmap {
+    margin: 0 0 3rem;
+  }
+  .scroll {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .grid {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .months {
+    display: grid;
+    grid-template-columns: repeat(var(--weeks), 16px);
+    gap: 4px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    height: 14px;
+  }
+  .months span {
+    white-space: nowrap;
+  }
+  .cells {
+    display: flex;
+    gap: 4px;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  i {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--surface-2);
+  }
+  i.l1 {
+    background: #b9d2ff;
+  }
+  i.l2 {
+    background: #6ea1ff;
+  }
+  i.l3 {
+    background: var(--accent);
+  }
+  i.future {
+    background: transparent;
+    outline: 1px dashed var(--border);
+    outline-offset: -1px;
+  }
+  .cells i:not(.future):hover {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .legend i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+  @media (max-width: 640px) {
+    .months {
+      grid-template-columns: repeat(var(--weeks), 12px);
+      gap: 3px;
+    }
+    .cells,
+    .col {
+      gap: 3px;
+    }
+    i {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+  }
+</style>

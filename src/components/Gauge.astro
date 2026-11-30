@@ -1,0 +1,140 @@
+---
+/**
+ * <Gauge> — a 0–100 dial, e.g. for the CNN Fear & Greed Index.
+ * The needle sweeps from `previous` (or 0) to `value` when it scrolls into view.
+ *
+ * <Gauge value={19} previous={12} title="CNN Fear & Greed Index" caption="Friday ~12 → Monday 19" />
+ */
+interface Props {
+  value: number;
+  previous?: number;
+  title?: string;
+  caption?: string;
+}
+const { value, previous, title, caption } = Astro.props;
+const clamp = (v: number) => Math.max(0, Math.min(100, v));
+const zone = (v: number) =>
+  v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v <= 55 ? 'Neutral' : v <= 75 ? 'Greed' : 'Extreme Greed';
+const zoneColor = (v: number) => (v < 45 ? 'var(--bad)' : v <= 55 ? 'var(--muted)' : 'var(--good)');
+// Needle angle: 0 → -90deg (left), 100 → +90deg (right)
+const angle = (v: number) => (clamp(v) / 100) * 180 - 90;
+
+// Arc segments for the five zones
+const R = 120;
+const pt = (v: number) => {
+  const a = Math.PI - (clamp(v) / 100) * Math.PI;
+  return [150 + R * Math.cos(a), 150 - R * Math.sin(a)];
+};
+const seg = (a: number, b: number) => {
+  const [x1, y1] = pt(a);
+  const [x2, y2] = pt(b);
+  return `M${x1.toFixed(1)},${y1.toFixed(1)} A${R},${R} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}`;
+};
+const zones = [
+  [0, 24, '#e0533d'],
+  [25, 44, '#f0a07a'],
+  [45, 55, '#d5d9e3'],
+  [56, 75, '#8fd0a8'],
+  [76, 100, '#1f9d55'],
+] as const;
+---
+
+<figure class="gauge" data-from={angle(previous ?? 0)} data-to={angle(value)}>
+  {title && <figcaption class="title">{title}</figcaption>}
+  <svg viewBox="0 0 300 175" role="img" aria-label={`${title ?? 'Gauge'}: ${value} out of 100, ${zone(value)}`}>
+    {zones.map(([a, b, c]) => <path d={seg(a + 0.6, b + 0.4)} stroke={c} class="arc" />)}
+    {previous !== undefined && (
+      <line x1="150" y1="150" x2="150" y2="50" class="ghost" transform={`rotate(${angle(previous)} 150 150)`} />
+    )}
+    <line x1="150" y1="150" x2="150" y2="42" class="needle" style={`transform:rotate(${angle(value)}deg)`} />
+    <circle cx="150" cy="150" r="7" class="hub" />
+  </svg>
+  <p class="readout">
+    <b>{value}</b>
+    <span style={`color:${zoneColor(value)}`}>{zone(value)}</span>
+    {previous !== undefined && <span class="prev">from {previous}</span>}
+  </p>
+  {caption && <figcaption class="cap">{caption}</figcaption>}
+</figure>
+
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const fig = e.target as HTMLElement;
+          const needle = fig.querySelector<SVGLineElement>('.needle');
+          if (needle) {
+            needle.animate(
+              [{ transform: `rotate(${fig.dataset.from}deg)` }, { transform: `rotate(${fig.dataset.to}deg)` }],
+              { duration: 1200, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' },
+            );
+          }
+          io.unobserve(fig);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    document.querySelectorAll('.gauge').forEach((g) => io.observe(g));
+  }
+</script>
+
+<style>
+  .gauge {
+    margin: 2rem 0;
+    padding: 1.25rem 1rem 1rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    text-align: center;
+    font-family: var(--font-sans);
+  }
+  .title {
+    font: italic 400 1rem var(--font-serif);
+    color: var(--muted);
+  }
+  svg {
+    width: 100%;
+    max-width: 320px;
+    margin: 0.5rem auto 0;
+  }
+  .arc {
+    fill: none;
+    stroke-width: 18;
+  }
+  .needle {
+    stroke: var(--text);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    transform-origin: 150px 150px;
+  }
+  .ghost {
+    stroke: var(--muted);
+    stroke-width: 2;
+    stroke-dasharray: 3 4;
+    stroke-linecap: round;
+  }
+  .hub {
+    fill: var(--text);
+  }
+  .readout {
+    margin: 0.25rem 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .readout b {
+    font-size: 1.8rem;
+    font-weight: 600;
+  }
+  .prev {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .cap {
+    font: italic 0.9rem var(--font-serif);
+    color: var(--muted);
+    margin-top: 0.5rem;
+  }
+</style>

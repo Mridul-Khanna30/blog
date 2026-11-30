@@ -45,4 +45,17 @@ const books = defineCollection({
   }),
 });
 
-export const collections = { blog, now, books };
+// Prediction tracker: one list in src/content/predictions.yaml
+const predictions = defineCollection({
+  loader: file('src/content/predictions.yaml'),
+  schema: z.object({
+    claim: z.string(),
+    made: z.coerce.date(),
+    resolves: z.coerce.date().optional(),
+    status: z.enum(['pending', 'right', 'wrong', 'partly']).default('pending'),
+    post: z.string().optional(),
+    note: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, now, books, predictions };

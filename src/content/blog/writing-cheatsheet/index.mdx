@@ -119,3 +119,42 @@ import photo from './photo.jpg';
 
 Images are automatically resized and optimized.
 ```
+
+## Timeline
+
+Dated events that light up as the reader scrolls past them.
+
+<Timeline items={[
+  { date: 'Oct 15', title: 'Enter the challenge', text: '13 positions, one per GICS sector.' },
+  { date: 'Nov 23', title: 'Trim Amazon', text: 'Lock in profit, raise cash.' },
+  { date: 'Dec 31', title: 'Standings freeze' },
+]} />
+
+## Treemap
+
+Portfolio boxes sized by `weight` and coloured by `ret` (%). Hover a box to see its `note`.
+
+<Treemap
+  title="Example portfolio (made-up weights)"
+  items={[
+    { name: 'COST', weight: 12, ret: 10.04, note: 'Membership flywheel, pricing power' },
+    { name: 'WCN.TO', weight: 9, ret: 14.26, note: 'Local landfill monopolies' },
+    { name: 'LLY', weight: 9, ret: 10.49, note: 'GLP-1 demand' },
+    { name: 'NFLX', weight: 7, ret: -18.57 },
+    { name: 'NEE', weight: 7, ret: 5.56 },
+    { name: 'ARIS.TO', weight: 6, ret: -21.81 },
+    { name: 'LIN', weight: 6, ret: 4.07 },
+    { name: 'AMZN', weight: 5, ret: 1.79 },
+  ]}
+  caption="Box size = weight, colour = return."
+/>
+
+## Gauge
+
+A 0–100 dial (e.g. Fear & Greed). `previous` is optional and shows as a dashed needle.
+
+<Gauge value={19} previous={12} title="CNN Fear & Greed Index" caption="Friday ~12 → Monday 19." />
+
+## Count-up numbers
+
+Nothing to do: the first number in every `<Stats>` value counts up automatically when it scrolls into view.

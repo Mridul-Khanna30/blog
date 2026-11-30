@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostList from '../components/PostList.astro';
+import WritingHeatmap from '../components/WritingHeatmap.astro';
 import { getPosts, getNowUpdates, formatDate } from '../lib/posts';
 
 const posts = await getPosts();
@@ -80,6 +81,7 @@ const nowRows = (latestNow?.body ?? '')
     {recent.length > 0 && (
       <section class="sec stack">
         <h2>Writings</h2>
+        <WritingHeatmap />
         <PostList posts={recent} short />
         <p class="more"><a href="/blog">More writings →</a></p>
       </section>
