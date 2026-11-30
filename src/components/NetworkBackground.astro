@@ -2,9 +2,11 @@
 // Interactive "network" background: drifting dots joined by faint lines.
 // Dots near the cursor turn blue, link to it, and drift away from it.
 // Sits behind all content; static (one frame) for people who prefer reduced motion.
+// clearCenter: fade the animation out over the text column so it only frames the page.
+const { clearCenter = false } = Astro.props as { clearCenter?: boolean };
 ---
 
-<canvas id="network-bg" aria-hidden="true"></canvas>
+<canvas id="network-bg" class:list={{ 'clear-center': clearCenter }} aria-hidden="true"></canvas>
 
 <script>
   const cv = document.getElementById('network-bg') as HTMLCanvasElement | null;
@@ -111,5 +113,34 @@
     height: 100%;
     z-index: 0;
     pointer-events: none;
+  }
+  /* Transparent over the 576px column (+ breathing room), fading in toward the edges */
+  #network-bg.clear-center {
+    --gap: 340px;
+    --fade: 90px;
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(50% - var(--gap) - var(--fade)),
+      transparent calc(50% - var(--gap)),
+      transparent calc(50% + var(--gap)),
+      #000 calc(50% + var(--gap) + var(--fade)),
+      #000 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(50% - var(--gap) - var(--fade)),
+      transparent calc(50% - var(--gap)),
+      transparent calc(50% + var(--gap)),
+      #000 calc(50% + var(--gap) + var(--fade)),
+      #000 100%
+    );
+  }
+  /* No side margins on narrow screens, so there's nowhere for it to go */
+  @media (max-width: 860px) {
+    #network-bg.clear-center {
+      display: none;
+    }
   }
 </style>

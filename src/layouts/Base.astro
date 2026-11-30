@@ -9,8 +9,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Keep the network background out from behind the text column (article pages) */
+  clearCenter?: boolean;
 }
-const { title, description = SITE.description, image } = Astro.props;
+const { title, description = SITE.description, image, clearCenter = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -43,7 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     />
   </head>
   <body>
-    <NetworkBackground />
+    <NetworkBackground clearCenter={clearCenter} />
     <Header />
     <main>
       <slot />
