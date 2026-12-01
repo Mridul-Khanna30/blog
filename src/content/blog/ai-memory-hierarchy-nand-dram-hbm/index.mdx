@@ -95,3 +95,10 @@ Capacity grows too, from 80 GB to 288 GB. More room for the model and the KV cac
 Here's what I keep coming back to. If memory is the gate, then the companies that can actually build HBM matter as much as the ones designing the GPUs. I haven't worked out how much that changes how I'd think about the stocks, and I don't want to guess yet.
 
 > **✦ Takeaway:** HBM, not raw compute, is what really limits how far AI scales right now. Stacking 12 to 16 fragile silicon dies, each threaded with microscopic TSVs, and getting every layer to work is brutally hard to manufacture. That difficulty is a big reason a global memory shortage followed. Part 2 covers how these chips are designed, made, and supplied, and who actually controls that supply. Not financial advice, I'm still learning.
+
+## Sources
+
+* **Research & Hardware Scaling:** Gholami et al., *"AI and Memory Wall"* (UC Berkeley / RISELab) — 20-year compute (60,000x / 3.0x per 2 years), DRAM bandwidth (100x / 1.6x), interconnect (30x / 1.4x), and LLM parameter scaling (410x) figures.
+* **Inference Decode Utilization:** Federico Iezzi / Google Cloud Community (*"What Does 4.4% GPU Utilization Actually Mean?"*, April 2026) and d-Matrix (*"AI Inference Bottleneck"*, July 2026) — ~4.4% Tensor Core FLOPS utilization during memory-bandwidth-bound LLM decode on NVIDIA B200 clusters.
+* **Memory & GPU Specifications:** JEDEC JESD238 (HBM3E) & JESD270-4 (HBM4, April 2025) standards; Siemens EDA HBM3E/HBM4 design benchmarks; NVIDIA H100, H200, Blackwell B200, and Vera Rubin R200 technical specification sheets (including late-2026 shipping HBM4 bandwidth adjustments reported by ServeTheHome and TechRadar Pro).
+* **Visuals & Charts:** All interactive charts and the 3-panel architecture diagram (`memory-architectures.png`) were custom-created by the author using data from the technical specifications above.
