@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
+import BlogRows from '../../components/BlogRows.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
 import TagExplorer from '../../components/TagExplorer.astro';
 import { getPosts } from '../../lib/posts';
@@ -17,6 +17,6 @@ const posts = await getPosts();
     </header>
 
     <TagExplorer posts={posts} />
-    <PostList posts={posts} detailed />
+    <BlogRows posts={posts} />
   </div>
 </Base>

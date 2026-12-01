@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
+import BlogRows from '../../components/BlogRows.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
 import { CATEGORIES } from '../../site.config';
 import { getPosts, type Post } from '../../lib/posts';
@@ -29,7 +29,7 @@ const { category, posts } = Astro.props as {
 
     {
       posts.length ? (
-        <PostList posts={posts} showCategory={false} detailed />
+        <BlogRows posts={posts} />
       ) : (
         <p class="empty card">
           Nothing here yet.

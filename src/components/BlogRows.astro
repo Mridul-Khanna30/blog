@@ -1,0 +1,88 @@
+---
+// Writing index rows: date on the left ("Nov 24"), title + description on the right.
+import { postUrl, type Post } from '../lib/posts';
+
+const { posts } = Astro.props as { posts: Post[] };
+const md = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<ul class="rows">
+  {
+    posts.map((p) => (
+      <li data-tags={p.data.tags.join(' ')}>
+        <a href={postUrl(p)}>
+          <time datetime={p.data.date.toISOString()}>{md(p.data.date)}</time>
+          <span class="body">
+            <span class="title">
+              {p.data.title}
+              {p.data.draft && <span class="draft">draft</span>}
+            </span>
+            <span class="desc">{p.data.description}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    border-top: 1px solid var(--border);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 1rem;
+    padding: 2.25rem 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+  time {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.6rem;
+    white-space: nowrap;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .title {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.6rem;
+  }
+  .desc {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  a:hover .title {
+    color: var(--accent);
+  }
+  .draft {
+    font: 400 0.7rem var(--font-sans);
+    color: var(--muted);
+    background: var(--surface-2);
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+  @media (max-width: 640px) {
+    a {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+      padding: 1.6rem 0;
+    }
+  }
+</style>
