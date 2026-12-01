@@ -1,0 +1,97 @@
+---
+title: "What Memory Actually Is — And Why AI Hits a Wall Without It (NAND, DRAM, and HBM)"
+description: "Breaking down the three layers of computer memory—NAND, DRAM, and 3D-stacked HBM—and why modern AI models stall without massive memory bandwidth."
+date: 2026-12-01
+category: Notes & ideas
+tags: [learning-log, ml, investing]
+featured: false
+draft: true
+---
+
+This is Part 1 of a 6-part series on the AI memory industry. I'm learning this as I write it, so expect me to think out loud.
+
+Most of what I read about AI hardware is about compute. FLOPS, new GPU names, who has the faster chip. I did the same thing. Faster processor, faster AI, simple.
+
+It's wrong, or at least badly incomplete. The math engines on a modern GPU have gotten so fast that they spend a lot of their time waiting for numbers to show up. The pipes feeding them haven't kept up. People call this the Memory Wall, and once I understood it, I started reading chip news differently.
+
+<Stats items={[
+  { label: 'THE 20-YEAR SCALING GAP', value: '60,000x vs. 100x', note: 'Peak AI compute growth vs. DRAM bandwidth' },
+  { label: 'HBM4 BUS WIDTH', value: '2,048-bit', note: "Double HBM3E's data highway per stack" },
+  { label: 'MEMORY-STARVED DECODE', value: '~4.4%', note: 'GPU compute utilization waiting on weights' },
+]} />
+
+## Warehouse, desk, pit crew
+
+Why doesn't a computer just use one kind of memory? Because every kind trades off three things: speed, capacity, and cost per gigabyte. You can't max all three.
+
+NAND flash is the warehouse. It lives in SSDs and phones, and it keeps your data with the power off. It's cheap and huge, so it holds raw training datasets, model weights at rest, and checkpoints. But at roughly 7 to 14 GB/s it's far too slow to feed a GPU in the middle of a calculation.
+
+DRAM, specifically DDR5, is the desk. It sits next to the CPU and holds whatever you're working on right now. A server DIMM moves about 51 GB/s. That's a big step up, but the chips lie flat on a motherboard, inches from the processor, and everything squeezes through narrow copper traces.
+
+HBM, high bandwidth memory, is the Formula 1 pit crew. Take 8, 12, or 16 ultra-thin DRAM dies and stack them like a skyscraper. Drill microscopic vertical copper wires straight through the silicon. Those are Through-Silicon Vias, or TSVs. Then mount the whole stack millimeters from the GPU on a shared silicon interposer. Same basic DRAM cells, completely different plumbing.
+
+![Three-panel diagram comparing NAND flash, a DDR5 DIMM, and a 3D-stacked HBM package beside a GPU](./memory-architectures.png)
+
+| | NAND Flash | DRAM (DDR5) | HBM (HBM3E / HBM4) |
+|---|---|---|---|
+| Analogy | Filing cabinet / warehouse | Office desk | Formula 1 pit crew |
+| Volatility | Non-volatile (keeps data without power) | Volatile (wipes when powered off) | Volatile (3D-stacked DRAM dies) |
+| Speed (per module/stack) | ~7–14 GB/s (NVMe SSD) | ~51 GB/s (DDR5 DIMM) | 1,200–2,400 GB/s (HBM3E / HBM4 stack) |
+| Cost and primary role | Lowest $/GB (datasets, checkpoints, OS storage) | Moderate $/GB (CPU working memory) | Highest $/GB (GPU VRAM, model weights, KV cache) |
+
+The jump from DDR5 to HBM is the part that surprised me. It's not 2x or 10x. One HBM4 stack is around 47 times a DDR5 DIMM.
+
+<Chart
+  type="bar"
+  title="Memory Bandwidth Per Module or Stack (GB/s)"
+  labels={['DDR5 Server DIMM', 'HBM3 Stack', 'HBM3E Stack', 'HBM4 Stack (Shipping)']}
+  series={[{ name: 'Bandwidth (GB/s)', data: [51, 819, 1200, 2400] }]}
+/>
+
+## Why AI breaks normal memory
+
+Over the last 20 years, peak server compute grew about 3.0x every two years. That compounds to roughly 60,000x. DRAM bandwidth grew 1.6x every two years, which is about 100x total. Interconnects managed 1.4x, about 30x. Meanwhile LLM parameter counts grew around 410x every two years.
+
+Compute sprinted, memory jogged, and the models themselves outran both.
+
+Two things go wrong for AI in particular.
+
+First, everything has to fit. Frontier models run from hundreds of billions to over a trillion parameters. On top of that you need the Key-Value (KV) cache, the running memory of the conversation that long-context reasoning depends on. All of it has to sit in ultra-fast GPU memory, because going out to a slower tier mid-answer would hurt too much.
+
+Second, and this is the one that clicked for me: generating text is bandwidth-bound. To produce one token, the GPU streams the whole model's weights out of memory. Then it does that again for the next token, and the next. Each pass does very little math per byte moved. During decode, Tensor Core utilization can fall to about 4.4%. The chip isn't slow. It's starving.
+
+<Chart
+  type="bar"
+  title="The Memory Wall: Hardware Scaling Every 2 Years (Multiplier)"
+  labels={['Interconnect Bandwidth', 'DRAM Bandwidth', 'Peak Server Compute']}
+  series={[{ name: '2-Year Scaling Factor (x)', data: [1.4, 1.6, 3.0] }]}
+/>
+
+I'd always assumed a bigger GPU fixes this. It doesn't. A bigger engine on the same thin pipe just waits harder.
+
+This is also why the same GPU can look brilliant in one test and mediocre in another. Training chews through huge batches, so the math engines stay busy. Serving one user's chat is mostly weight-streaming. Same silicon, very different bottleneck, and I suspect that gap is behind a lot of confusing benchmark numbers I've seen.
+
+## The 2026 leap: HBM3, HBM3E, HBM4
+
+HBM has moved fast across recent NVIDIA generations.
+
+HBM3 powers the H100. It has a 1,024-bit bus and about 819 GB/s per stack, for 3.35 TB/s total across 80 GB.
+
+HBM3E is the 2026 workhorse, still around two-thirds of shipments. It pushes about 1.2 TB/s per stack. That gives the H200 4.8 TB/s across 141 GB, and the Blackwell B200 8.0 TB/s across 192 GB.
+
+HBM4 arrives with NVIDIA's Vera Rubin in late 2026. It doubles the bus from 1,024-bit to 2,048-bit, with 32 independent channels per stack. Each GPU gets 288 GB and 19.2 TB/s of memory bandwidth. That's a little below the 22 TB/s NVIDIA first targeted, reportedly because HBM4 yield and binning are tight. I'm treating that as an early clue about the supply crunch coming up in this series.
+
+<Chart
+  type="horizontal-bar"
+  title="Total Memory Bandwidth by NVIDIA AI GPU Generation (TB/s)"
+  labels={['H100 (80GB HBM3)', 'H200 (141GB HBM3E)', 'Blackwell B200 (192GB HBM3E)', 'Vera Rubin R200 (288GB HBM4)']}
+  series={[{ name: 'Total GPU Bandwidth (TB/s)', data: [3.35, 4.8, 8.0, 19.2] }]}
+/>
+
+From H100 to Vera Rubin, bandwidth goes from 3.35 to 19.2 TB/s. That's nearly 6x in about three generations, which is a much steeper curve than DRAM's 1.6x every two years.
+
+Capacity grows too, from 80 GB to 288 GB. More room for the model and the KV cache, and more bandwidth to read it. Both matter, and both come from the same stacked-die trick.
+
+Here's what I keep coming back to. If memory is the gate, then the companies that can actually build HBM matter as much as the ones designing the GPUs. I haven't worked out how much that changes how I'd think about the stocks, and I don't want to guess yet.
+
+> **✦ Takeaway:** HBM, not raw compute, is what really limits how far AI scales right now. Stacking 12 to 16 fragile silicon dies, each threaded with microscopic TSVs, and getting every layer to work is brutally hard to manufacture. That difficulty is a big reason a global memory shortage followed. Part 2 covers how these chips are designed, made, and supplied, and who actually controls that supply. Not financial advice, I'm still learning.
