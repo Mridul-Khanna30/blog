@@ -230,6 +230,20 @@ const aria = `${title ?? 'Chart'}: ${series.map((s) => s.name).join(', ')}. Data
       };
     });
 
+    // Split long category labels onto several lines (Chart.js draws an array as multi-line text).
+    const wrapLabel = (s: string, max = 12): string | string[] => {
+      const lines: string[] = [];
+      let cur = '';
+      for (const w of s.split(' ')) {
+        if (cur && (cur + ' ' + w).length > max) {
+          lines.push(cur);
+          cur = w;
+        } else cur = cur ? cur + ' ' + w : w;
+      }
+      if (cur) lines.push(cur);
+      return lines.length > 1 ? lines : s;
+    };
+
     const valueAxis = {
       beginAtZero: cfg.beginAtZero ?? !isLine,
       stacked,
@@ -241,12 +255,13 @@ const aria = `${title ?? 'Chart'}: ${series.map((s) => s.name).join(', ')}. Data
       stacked,
       border: { color: axis },
       grid: { display: false },
-      ticks: { color: muted, font, padding: 6, maxRotation: 0, autoSkipPadding: 12 },
+      // Bar charts have few categories, so show every label (wrapped) instead of letting Chart.js skip some.
+      ticks: { color: muted, font, padding: 6, maxRotation: 0, autoSkipPadding: 12, ...(isLine || horizontal ? {} : { autoSkip: false }) },
     };
 
     const chart = new Chart(canvas, {
       type: isLine ? 'line' : 'bar',
-      data: { labels: cfg.labels, datasets },
+      data: { labels: isLine || horizontal ? cfg.labels : cfg.labels.map((l: string | number) => wrapLabel(String(l))), datasets },
       plugins: [crosshair, legendMargin],
       options: {
         responsive: true,
