@@ -10,6 +10,8 @@ draft: true
 
 This is Part 1 of a 6-part series on the AI memory industry. I'm learning this as I write it, so expect me to think out loud.
 
+<SeriesNav current={1} />
+
 Most of what I read about AI hardware is about compute. FLOPS, new GPU names, who has the faster chip. I did the same thing. Faster processor, faster AI, simple.
 
 It's wrong, or at least badly incomplete. The math engines on a modern GPU have gotten so fast that they spend a lot of their time waiting for numbers to show up. The pipes feeding them haven't kept up. People call this the Memory Wall, and once I understood it, I started reading chip news differently.
@@ -66,6 +68,8 @@ Second, and this is the one that clicked for me: generating text is bandwidth-bo
   labels={['Interconnect Bandwidth', 'DRAM Bandwidth', 'Peak Server Compute']}
   series={[{ name: '2-Year Scaling Factor (x)', data: [1.4, 1.6, 3.0] }]}
 />
+
+<BandwidthSimulator />
 
 I'd always assumed a bigger GPU fixes this. It doesn't. A bigger engine on the same thin pipe just waits harder.
 

@@ -1,0 +1,262 @@
+---
+/**
+ * <BandwidthSimulator /> — theoretical max decode speed = bandwidth ÷ model size.
+ * Every generated token streams all the weights once, so memory bandwidth sets the ceiling.
+ * Ignores batching, quantization, KV cache traffic and capacity limits on purpose.
+ */
+const models = [
+  { id: '8b', label: '8B', size: 16 },
+  { id: '70b', label: '70B', size: 140 },
+  { id: '405b', label: '405B', size: 810 },
+];
+const stacks = [
+  { id: 'ddr5', label: 'DDR5 DIMM', bw: 51 },
+  { id: 'hbm3', label: 'HBM3', bw: 819 },
+  { id: 'hbm3e', label: 'HBM3E', bw: 1200 },
+  { id: 'hbm4', label: 'HBM4', bw: 2400 },
+];
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+
+<div class="sim" data-models={JSON.stringify(models)} data-stacks={JSON.stringify(stacks)}>
+  <p class="title">Decode speed simulator</p>
+
+  <div class="group" role="radiogroup" aria-label="Model size, FP16 weights">
+    <p class="gl">Model size (FP16 weights)</p>
+    <div class="pills">
+      {
+        models.map((m, i) => (
+          <button type="button" role="radio" aria-checked={i === 2} data-model={m.id} class:list={['p', { on: i === 2 }]}>
+            {m.label} <span>({fmt(m.size)} GB)</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="group" role="radiogroup" aria-label="Memory stack">
+    <p class="gl">Memory stack</p>
+    <div class="pills">
+      {
+        stacks.map((s, i) => (
+          <button type="button" role="radio" aria-checked={i === 0} data-stack={s.id} class:list={['p', { on: i === 0 }]}>
+            {s.label} <span>({fmt(s.bw)} GB/s)</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="out" aria-live="polite">
+    <div class="big">
+      <span class="num" data-out="one">0.06</span>
+      <span class="unit">tokens/sec per stack</span>
+    </div>
+    <div class="bar" role="img" aria-label="Decode speed on a log scale">
+      <div class="fill" data-out="bar"></div>
+    </div>
+    <div class="scale"><span>0.01</span><span>log scale</span><span>1,000 tok/s</span></div>
+    <p class="eight">An 8-stack GPU: <b data-out="eight">0.5</b> tokens/sec</p>
+    <p class="take" data-out="take"></p>
+  </div>
+  <p class="foot">Theoretical ceiling = bandwidth ÷ model size. Ignores batching, quantization and KV cache.</p>
+</div>
+
+<script>
+  const fmtTok = (v: number) => (v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2));
+  document.querySelectorAll<HTMLElement>('.sim').forEach((root) => {
+    const models = JSON.parse(root.dataset.models!) as { id: string; size: number }[];
+    const stacks = JSON.parse(root.dataset.stacks!) as { id: string; bw: number }[];
+    let m = '405b';
+    let s = 'ddr5';
+    const q = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const update = () => {
+      const size = models.find((x) => x.id === m)!.size;
+      const bw = stacks.find((x) => x.id === s)!.bw;
+      const tps = bw / size;
+      q('one').textContent = fmtTok(tps);
+      q('eight').textContent = fmtTok(tps * 8);
+      const pct = Math.max(2, Math.min(100, ((Math.log10(tps) + 2) / 5) * 100));
+      q('bar').style.width = pct + '%';
+      q('take').textContent =
+        tps < 1
+          ? 'Starved: the Tensor Cores sit idle between tokens, and one stack alone is far too slow to use.'
+          : tps < 10
+            ? 'Still starved: the math engines wait on memory for almost every cycle.'
+            : tps < 40
+              ? 'Closer to fed, but decode is still bandwidth-bound and the cores have headroom to spare.'
+              : 'Better fed: the pipe is wide enough that reading weights is no longer the only thing the GPU does.';
+    };
+    root.querySelectorAll<HTMLButtonElement>('button.p').forEach((b) => {
+      b.addEventListener('click', () => {
+        b.closest('.pills')!.querySelectorAll('button').forEach((x) => {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-checked', String(x === b));
+        });
+        if (b.dataset.model) m = b.dataset.model;
+        if (b.dataset.stack) s = b.dataset.stack;
+        update();
+      });
+    });
+    update();
+  });
+</script>
+
+<style>
+  .sim {
+    --ink: var(--text);
+    --card: var(--surface);
+    --line: var(--border);
+    --track: var(--surface-2);
+    --em: #0f9d6e;
+    --em-ink: #ffffff;
+    margin: 2rem 0;
+    padding: 1.1rem 1.1rem 0.9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--font-sans);
+    color: var(--ink);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .sim {
+      --ink: #e8e8e8;
+      --card: #161616;
+      --line: #2a2a2a;
+      --track: #0d0d0d;
+      --em: #34d399;
+      --em-ink: #0d0d0d;
+    }
+  }
+  :root[data-theme='dark'] .sim {
+    --ink: #e8e8e8;
+    --card: #161616;
+    --line: #2a2a2a;
+    --track: #0d0d0d;
+    --em: #34d399;
+    --em-ink: #0d0d0d;
+  }
+  p {
+    margin: 0;
+  }
+  .title {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+  .group {
+    margin-bottom: 0.8rem;
+  }
+  .gl {
+    font-size: 0.8rem;
+    color: var(--text-2);
+    margin-bottom: 0.35rem;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .p {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+  }
+  .p span {
+    color: var(--muted);
+  }
+  .p:hover {
+    border-color: var(--em);
+  }
+  .p:focus-visible {
+    outline: 2px solid var(--em);
+    outline-offset: 2px;
+  }
+  .p.on {
+    background: var(--em);
+    border-color: var(--em);
+    color: var(--em-ink);
+    font-weight: 600;
+  }
+  .p.on span {
+    color: inherit;
+    opacity: 0.8;
+  }
+  .out {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--line);
+  }
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .num {
+    font-size: 2.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--em);
+  }
+  .unit {
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+  .bar {
+    height: 10px;
+    margin-top: 0.6rem;
+    background: var(--track);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 2%;
+    background: var(--em);
+    border-radius: 999px;
+    transition: width var(--dur-slow) var(--ease);
+  }
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .eight {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+  .eight b {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .take {
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  .foot {
+    margin-top: 0.8rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill,
+    .p {
+      transition: none;
+    }
+  }
+</style>

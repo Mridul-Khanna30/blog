@@ -1,0 +1,142 @@
+---
+/**
+ * <SeriesNav current={1} /> — compact pill bar for the 6-part AI memory series.
+ * Parts without a published URL render as plain pills; add `href` when they go live.
+ */
+interface Part {
+  n: number;
+  title: string;
+  href?: string;
+}
+const { current = 1 } = Astro.props as { current?: number };
+const parts: Part[] = [
+  { n: 1, title: 'Memory Hierarchy & The AI Wall' },
+  { n: 2, title: 'Design, Fabs & Supply Chain' },
+  { n: 3, title: 'The Big 3 Oligopoly (Samsung, SK Hynix, Micron)' },
+  { n: 4, title: 'Inside the 2026 Memory Shortage' },
+  { n: 5, title: 'Dissecting Recent Earnings' },
+  { n: 6, title: '1-, 3-, and 5-Year Outlook' },
+];
+const status = (n: number) => (n === current ? 'Current' : n === current + 1 ? 'Next' : '');
+---
+
+<nav class="series" aria-label="AI memory series, 6 parts">
+  <p class="head">The AI memory series</p>
+  <ol>
+    {
+      parts.map((p) => {
+        const Tag = p.href ? 'a' : 'div';
+        return (
+          <li>
+            <Tag
+              class:list={['pill', { current: p.n === current, next: p.n === current + 1 }]}
+              href={p.href}
+              aria-current={p.n === current ? 'step' : undefined}
+            >
+              <span class="n">Part {p.n}</span>
+              {status(p.n) && <span class="tag">{status(p.n)}</span>}
+              <span class="t">{p.title}</span>
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>
+
+<style>
+  .series {
+    --ink: var(--text);
+    --card: var(--surface);
+    --line: var(--border);
+    --em: #0f9d6e;
+    --em-soft: rgba(15, 157, 110, 0.1);
+    margin: 1.5rem 0;
+    font-family: var(--font-sans);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .series {
+      --ink: #e8e8e8;
+      --card: #161616;
+      --line: #2a2a2a;
+      --em: #34d399;
+      --em-soft: rgba(52, 211, 153, 0.12);
+    }
+  }
+  :root[data-theme='dark'] .series {
+    --ink: #e8e8e8;
+    --card: #161616;
+    --line: #2a2a2a;
+    --em: #34d399;
+    --em-soft: rgba(52, 211, 153, 0.12);
+  }
+  .head {
+    margin: 0 0 0.5rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: 0.5rem;
+  }
+  li {
+    margin: 0;
+    padding: 0;
+  }
+  li::marker {
+    content: none;
+  }
+  .pill {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 0.55rem 0.7rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.78rem;
+    line-height: 1.3;
+  }
+  a.pill:hover {
+    border-color: var(--em);
+  }
+  .pill.current {
+    border-color: var(--em);
+    background: var(--em-soft);
+  }
+  .n {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+  .current .n {
+    color: var(--em);
+  }
+  .tag {
+    align-self: flex-start;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--em);
+    border: 1px solid var(--em);
+    border-radius: 999px;
+    padding: 0 0.4rem;
+  }
+  .next .tag {
+    color: var(--muted);
+    border-color: var(--line);
+  }
+  .pill:not(.current):not(.next) .t {
+    color: var(--text-2);
+  }
+</style>
