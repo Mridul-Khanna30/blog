@@ -4,6 +4,8 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Chart from '../../components/Chart.astro';
 import Stats from '../../components/Stats.astro';
+import BandwidthSimulator from '../../components/BandwidthSimulator.astro';
+import SeriesNav from '../../components/SeriesNav.astro';
 import Callout from '../../components/Callout.astro';
 import Figure from '../../components/Figure.astro';
 import Quote from '../../components/Quote.astro';
@@ -61,7 +63,7 @@ const plainDesc = description.replace(/\*\*/g, '');
     )}
 
     <div class="prose">
-      <Content components={{ Chart, Stats, Callout, Figure, Quote, Timeline, Treemap, Gauge }} />
+      <Content components={{ Chart, Stats, Callout, Figure, Quote, Timeline, Treemap, Gauge, BandwidthSimulator, SeriesNav }} />
     </div>
 
     <Newsletter />
