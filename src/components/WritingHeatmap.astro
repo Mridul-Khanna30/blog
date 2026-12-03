@@ -1,8 +1,8 @@
 ---
-// GitHub-style calendar of the last 26 weeks of published posts (built at deploy time).
+// GitHub-style calendar of the last 6 weeks of published posts (built at deploy time).
 import { getCollection } from 'astro:content';
 
-const WEEKS = 26;
+const WEEKS = 6;
 const posts = await getCollection('blog', ({ data }) => !data.draft);
 const key = (d: Date) => d.toISOString().slice(0, 10);
 const counts = new Map<string, { n: number; titles: string[] }>();
@@ -58,7 +58,7 @@ const level = (n: number) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : 3);
     </div>
   </div>
   <figcaption>
-    {total} {total === 1 ? 'post' : 'posts'} on {days} {days === 1 ? 'day' : 'days'} in the last 6 months
+    {total} {total === 1 ? 'post' : 'posts'} on {days} {days === 1 ? 'day' : 'days'} in the last 6 weeks
     <span class="legend">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> More</span>
   </figcaption>
 </figure>
