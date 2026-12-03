@@ -4,8 +4,8 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  // Change this to your real domain once you deploy (used for RSS + sitemap).
-  site: 'https://example.com',
+  // Production URL on Vercel (used for RSS + sitemap).
+  site: 'https://blog-seven-lilac-43.vercel.app',
   integrations: [mdx(), sitemap()],
   markdown: {
     shikiConfig: { theme: 'github-dark-default' },
