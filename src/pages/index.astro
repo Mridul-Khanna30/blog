@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BlogRows from '../components/BlogRows.astro';
@@ -38,11 +39,11 @@ const nowRows = (latestNow?.body ?? '')
         portfolio updates, and notes on how I think.
       </p>
       <p>
-        This fall I'm managing <a href="/blog/frc-challenge-mid-semester-update-2026">TMU Investments</a> in the{' '}
-        <a href="/blog/frc-challenge-mid-semester-update-2026">FRC Stock Pickers Challenge</a>, currently 2nd of 28 teams.
+        This fall I'm managing <a href={url('/blog/frc-challenge-mid-semester-update-2026')}>TMU Investments</a> in the{' '}
+        <a href={url('/blog/frc-challenge-mid-semester-update-2026')}>FRC Stock Pickers Challenge</a>, currently 2nd of 28 teams.
       </p>
       <p>
-        Outside of markets, I'm experimenting with <a href="/blog">AI agents</a> and I <a href="/bookshelf">read</a> a
+        Outside of markets, I'm experimenting with <a href={url('/blog')}>AI agents</a> and I <a href={url('/bookshelf')}>read</a> a
         lot, mostly 10-Ks and Buffett letters.
       </p>
     </section>
@@ -73,7 +74,7 @@ const nowRows = (latestNow?.body ?? '')
               <p set:html={r.text} />
             </div>
           ))}
-          <p class="more"><a href="/now">Updated {formatDate(latestNow.data.date, 'short')} →</a></p>
+          <p class="more"><a href={url('/now')}>Updated {formatDate(latestNow.data.date, 'short')} →</a></p>
         </div>
       </section>
     )}
@@ -83,7 +84,7 @@ const nowRows = (latestNow?.body ?? '')
         <h2>Writings</h2>
         <WritingHeatmap />
         <BlogRows posts={recent} />
-        <p class="more"><a href="/blog">More writings →</a></p>
+        <p class="more"><a href={url('/blog')}>More writings →</a></p>
       </section>
     )}
 
@@ -97,7 +98,7 @@ const nowRows = (latestNow?.body ?? '')
               <span class="muted">{b.author}</span>
             </div>
           ))}
-          <p class="more"><a href="/bookshelf">More books →</a></p>
+          <p class="more"><a href={url('/bookshelf')}>More books →</a></p>
         </div>
       </section>
     )}

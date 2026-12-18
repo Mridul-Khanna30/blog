@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { SITE } from '../site.config';
 
 const links = [
@@ -10,18 +11,18 @@ const links = [
   { href: '/about', label: 'About' },
 ];
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const isActive = (href: string) => path === url(href) || path.startsWith(url(href) + '/');
 const initial = SITE.name.charAt(0);
 ---
 
 <header class="pill">
-  <a href="/" class="logo" aria-label={`${SITE.name}, home`}>{initial}.</a>
+  <a href={url('/')} class="logo" aria-label={`${SITE.name}, home`}>{initial}.</a>
   <details>
     <summary>Menu</summary>
     <nav aria-label="Main">
       {
         links.map((l) => (
-          <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>
+          <a href={url(l.href)} aria-current={isActive(l.href) ? 'page' : undefined}>
             {l.label}
           </a>
         ))

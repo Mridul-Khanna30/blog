@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 /**
  * <SeriesNav current={1} /> — compact pill bar for the 6-part AI memory series.
  * Parts without a published URL render as plain pills; add `href` when they go live.
@@ -10,7 +11,7 @@ interface Part {
 }
 const { current = 1 } = Astro.props as { current?: number };
 const parts: Part[] = [
-  { n: 1, title: 'Memory Hierarchy & The AI Wall', href: '/blog/ai-memory-hierarchy-nand-dram-hbm' },
+  { n: 1, title: 'Memory Hierarchy & The AI Wall', href: url('/blog/ai-memory-hierarchy-nand-dram-hbm') },
   { n: 2, title: 'How Memory Chips Are Made' },
   { n: 3, title: 'The Big 3 Oligopoly (Samsung, SK Hynix, Micron)' },
   { n: 4, title: 'Inside the 2026 Memory Shortage' },

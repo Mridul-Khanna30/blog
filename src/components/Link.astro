@@ -1,0 +1,11 @@
+---
+/**
+ * Default <a> for MDX content: adds the site's base path to root-relative links,
+ * so posts can keep writing `[part 1](/blog/some-post)`.
+ */
+import { url } from '../lib/url';
+const { href, ...rest } = Astro.props;
+const fixed = typeof href === 'string' && /^\/(?!\/)/.test(href) ? url(href) : href;
+---
+
+<a href={fixed} {...rest}><slot /></a>

@@ -1,11 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { CATEGORIES } from '../site.config';
+import { url } from './url';
 
 export type Post = CollectionEntry<'blog'>;
 
 /** URL slug for a post: "my-post/index" -> "my-post" */
 export const slugOf = (post: Post) => post.id.replace(/\/index$/, '');
-export const postUrl = (post: Post) => `/blog/${slugOf(post)}`;
+export const postUrl = (post: Post) => url(`/blog/${slugOf(post)}`);
 
 /** Published posts, newest first. Drafts are visible only in `npm run dev`. */
 export async function getPosts() {
@@ -19,7 +20,7 @@ export async function getNowUpdates() {
 }
 
 export const categoryOf = (name: string) => CATEGORIES.find((c) => c.name === name) ?? CATEGORIES[3];
-export const categoryUrl = (name: string) => `/category/${categoryOf(name).slug}`;
+export const categoryUrl = (name: string) => url(`/category/${categoryOf(name).slug}`);
 
 export function readingTime(body = '') {
   const words = body
@@ -42,7 +43,7 @@ export const formatDate = (d: Date, style: 'long' | 'short' = 'long') =>
 const SHORT: Record<string, string> = { investing: 'Investing', pitches: 'Pitch', 'personal-finance': 'Money', notes: 'Notes' };
 export const categoryTag = (name: string) => {
   const c = categoryOf(name);
-  return { label: SHORT[c.slug] ?? c.name, color: `var(--tag-${c.slug})`, href: `/category/${c.slug}` };
+  return { label: SHORT[c.slug] ?? c.name, color: `var(--tag-${c.slug})`, href: url(`/category/${c.slug}`) };
 };
 
 /** "24/11" style day/month, as used in post rows. */

@@ -1,13 +1,14 @@
 ---
+import { url } from '../lib/url';
 import { CATEGORIES } from '../site.config';
 const { current } = Astro.props as { current?: string };
 ---
 
 <nav class="cat-nav" aria-label="Categories">
-  <a class="chip" href="/blog" aria-current={!current ? 'page' : undefined}>All</a>
+  <a class="chip" href={url('/blog')} aria-current={!current ? 'page' : undefined}>All</a>
   {
     CATEGORIES.map((c) => (
-      <a class="chip" style={`--c:var(--tag-${c.slug})`} href={`/category/${c.slug}`} aria-current={current === c.slug ? 'page' : undefined}>
+      <a class="chip" style={`--c:var(--tag-${c.slug})`} href={url(`/category/${c.slug}`)} aria-current={current === c.slug ? 'page' : undefined}>
         {c.name}
       </a>
     ))

@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { render, type CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/posts';
 
@@ -16,7 +17,7 @@ const { Content } = await render(entry);
     </span>
   </p>
   <div class="body"><Content /></div>
-  {compact && <a class="more mono" href="/now">more →</a>}
+  {compact && <a class="more mono" href={url('/now')}>more →</a>}
 </section>
 
 <style>

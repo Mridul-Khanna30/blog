@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { formatDate } from '../lib/posts';
@@ -40,7 +41,7 @@ const STATUS = {
               <p class="meta">
                 Made {formatDate(p.made, 'short')}
                 {p.resolves && <> · resolves {formatDate(p.resolves, 'short')}</>}
-                {p.post && <> · <a href={`/blog/${p.post}`}>from the post</a></>}
+                {p.post && <> · <a href={url(`/blog/${p.post}`)}>from the post</a></>}
               </p>
               {p.note && <p class="note">{p.note}</p>}
             </div>

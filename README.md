@@ -56,9 +56,10 @@ In posts you can use `<Chart>`, `<Stats>`, `<Quote>`, `<Callout>` and `<Figure>`
 
 ## Publishing (free)
 
-**Quickest:** `npm run build`, then drag the `dist/` folder onto https://app.netlify.com/drop.
+The site is hosted on **GitHub Pages** at https://mridul-khanna30.github.io/blog/.
 
-**Automatic (recommended later):** put this folder on GitHub and import it in Netlify, Vercel or
-Cloudflare Pages. Every change you push goes live in about a minute.
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it
+in about a minute. Check progress in the repo's **Actions** tab.
 
-After you have a URL, set `site:` in `astro.config.mjs` to it (used for RSS and link previews).
+Because the site lives under `/blog/`, internal links in `.astro` files must use `url('/path')`
+from `src/lib/url.ts`. Plain Markdown links in posts (`[x](/now)`) are fixed automatically.
